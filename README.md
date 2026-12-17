@@ -1,36 +1,20 @@
 # Ilha Viva — Minecraft Bedrock
 
-Projeto de mundo de sobrevivência e exploração para Minecraft Bedrock.
+Projeto de mundo/add-on para Minecraft Bedrock, com uma ilha oceânica, três vilas temáticas e a dimensão alternativa Mundo Invertido.
 
-## Estado atual
+## Estado da fundação
+- Layout de mundo planejado para 2048 × 2048 blocos.
+- Gerador determinístico de heightfield intermediário.
+- Três layouts de vilas e construção procedural por lotes.
+- Dimensão Mundo Invertido com primeira caverna explorável e névoa própria.
+- Paleta de 17 blocos cinzentos personalizados.
+- Primeira fauna alienígena: Lumilu (floresta), Bolhote (praia) e Pedrino (montanha).
 
-- Layout declarativo da ilha 2.048 × 2.048 e reserva de coordenadas para três vilas.
-- Gerador determinístico de heightfield 2.048 × 2.048, com costa irregular, relevo e classes de bioma.
-- Montador de `.mcworld` que integra BP/RP a um mundo Bedrock exportado real.
-- **Ainda não existe um save Bedrock final jogável.** O heightfield é um formato intermediário, não LevelDB.
+## Desenvolvimento
+Os assets dos blocos e da fauna são gerados durante a validação/empacotamento:
+- \`python3 tools/generate_inverted_pack.py\`
+- \`python3 tools/generate_fauna.py\`
 
-## Gerar terreno intermediário
+Validação: \`npm test\`, \`python3 -m unittest discover -s tests -p 'test_*.py' -v\` e \`npm run validate\`.
 
-```bash
-python3 tools/generate_terrain.py
-```
-
-Gera `dist/ilha-viva.ivterrain` e `dist/ilha-viva-heightmap.pgm`. Detalhes do formato e limitações: [docs/GERACAO-TERRENO.md](docs/GERACAO-TERRENO.md).
-
-## Testes
-
-```bash
-npm test
-npm run validate
-python3 -m unittest discover -s tests -p 'test_*.py' -v
-```
-
-## Montar mundo Bedrock
-
-O montador `tools/build_world.py` exige uma pasta exportada do Minecraft Bedrock contendo `level.dat` e `db/`. Ele não fabrica banco de mundo.
-
-```bash
-python3 tools/build_world.py --source-world /caminho/para/mundo-exportado
-```
-
-O heightfield ainda precisa de um adaptador de chunks compatível com a versão Bedrock-alvo antes de ser gravado nesse mundo. Não importar o arquivo `.ivterrain` no Minecraft.
+O pacote .mcaddon pode ser importado no Minecraft Bedrock. O CI valida arquivos e empacotamento; a validação visual e funcional final precisa ocorrer dentro do Minecraft Android.

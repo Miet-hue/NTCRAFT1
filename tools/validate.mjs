@@ -46,5 +46,23 @@ try {
   }
 } catch (error) { errors.push("Configuração dos blocos cinzentos inválida: " + String(error)); }
 
+const fauna = ["lumilu","bolhote","pedrino"];
+for (const id of fauna) {
+  try {
+    const behavior = JSON.parse(await readFile("BP/entities/" + id + ".json","utf8"))["minecraft:entity"];
+    const spawn = JSON.parse(await readFile("BP/spawn_rules/" + id + ".json","utf8"))["minecraft:spawn_rules"];
+    const client = JSON.parse(await readFile("RP/entity/" + id + ".entity.json","utf8"))["minecraft:client_entity"];
+    const geometry = JSON.parse(await readFile("RP/models/entity/" + id + ".geo.json","utf8"))["minecraft:geometry"];
+    if (behavior?.description?.identifier !== "ilha:" + id) errors.push("Behavior entity inválida: " + id);
+    if (spawn?.description?.identifier !== "ilha:" + id) errors.push("Spawn rule inválida: " + id);
+    if (client?.description?.identifier !== "ilha:" + id) errors.push("Client entity inválida: " + id);
+    if (client?.description?.geometry?.default !== "geometry.ilha." + id) errors.push("Referência de geometria inválida: " + id);
+    if (geometry?.[0]?.description?.identifier !== "geometry.ilha." + id) errors.push("Geometria ausente: " + id);
+    await access("RP/textures/entity/" + id + ".png");
+  } catch (error) { errors.push("Fauna incompleta (" + id + "): " + String(error)); }
+}
+try { await access("RP/render_controllers/fauna.render_controllers.json"); }
+catch { errors.push("Render controller da fauna ausente."); }
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas e 17 blocos cinzentos estão consistentes.");
+console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 17 blocos cinzentos e 3 espécies alienígenas estão consistentes.");

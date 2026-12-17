@@ -29,7 +29,7 @@ jobs:
       - name: Testes do terreno JavaScript
         run: npm test
 
-      - name: Testes do gerador 2048x2048
+      - name: Testes dos geradores Python
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
 
       - name: Gerar heightfield e preview de validação
@@ -37,6 +37,9 @@ jobs:
 
       - name: Gerar blocos e texturas cinzentas do Mundo Invertido
         run: python3 tools/generate_inverted_pack.py
+
+      - name: Gerar fauna alienígena e assets
+        run: python3 tools/generate_fauna.py
 
       - name: Validar pacotes
         run: npm run validate
