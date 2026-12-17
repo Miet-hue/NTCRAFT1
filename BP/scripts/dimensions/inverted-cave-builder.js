@@ -1,8 +1,8 @@
 import { system } from "@minecraft/server";
 import { CAVE, CRYSTALS, floorHeight, isPoolCell } from "./inverted-cave-layout.js";
 const BLOCKS_PER_TICK = 96;
-// Novo marcador atualiza cavernas de versões anteriores com a paleta expandida.
-const MARKER = {x:3,y:47,z:0};
+const PREVIOUS_MARKER = {x:3,y:47,z:0};
+const MARKER = {x:4,y:47,z:0};
 let built = false;
 let activeBuild = null;
 function* operations() {
@@ -18,6 +18,32 @@ function* operations() {
     }
     if(pool) for(let y=top+1;y<=53;y++) yield [{x,y,z},"minecraft:water"];
   }
+
+  // Manchas de solo com aparência de cinzas e vegetação desbotada.
+  const patches = [
+    {x:-5,z:5,rx:2,rz:2,type:"ilha:cinza_grama"},
+    {x:4,z:-4,rx:2,rz:1,type:"ilha:cinza_terra"},
+    {x:11,z:3,rx:2,rz:2,type:"ilha:cinza_argila"},
+    {x:10,z:7,rx:3,rz:1,type:"ilha:cinza_areia"},
+    {x:-12,z:2,rx:2,rz:2,type:"ilha:cinza_neve"}
+  ];
+  for(const patch of patches){
+    for(let x=patch.x-patch.rx;x<=patch.x+patch.rx;x++){
+      for(let z=patch.z-patch.rz;z<=patch.z+patch.rz;z++){
+        if(isPoolCell(x,z)) continue;
+        const edge=Math.abs(x-patch.x)/patch.rx+Math.abs(z-patch.z)/patch.rz;
+        if(edge>1.55 || (x*7+z*13)%5===0) continue;
+        yield [{x,y:floorHeight(x,z),z},patch.type];
+      }
+    }
+  }
+
+  // Restos de uma passarela de madeira cinzenta junto à parede sul.
+  for(let x=-14;x<=-9;x++) for(let z=3;z<=5;z++){
+    if((x*3+z*5)%7===0) continue;
+    yield [{x,y:floorHeight(x,z)+1,z},"ilha:cinza_madeira"];
+  }
+
   for(let i=CAVE.min;i<=CAVE.max;i++) for(let y=54;y<=73;y++){
     for(const p of [{x:CAVE.min,z:i},{x:CAVE.min+1,z:i},{x:CAVE.max,z:i},{x:CAVE.max-1,z:i},{x:i,z:CAVE.min},{x:i,z:CAVE.min+1},{x:i,z:CAVE.max},{x:i,z:CAVE.max-1}]){
       const mossy=(p.x*3+p.z*5+y)%7===0;
@@ -30,7 +56,6 @@ function* operations() {
     const length=2+(Math.abs(x*3+z*5)%4);
     for(let n=0;n<length;n++) yield [{x,y:CAVE.ceilingY-1-n,z},"minecraft:pointed_dripstone"];
   }
-  // Árvores pálidas e retorcidas, mantendo livre o centro da sala.
   for(const p of [{x:-14,z:-11},{x:14,z:10},{x:-11,z:14}]){
     const base=floorHeight(p.x,p.z);
     const height=4+(Math.abs(p.x+p.z)%2);
@@ -54,6 +79,7 @@ function* operations() {
     yield [{x:p.x+1,y,z:p.z},"minecraft:nether_sprouts"];
   }
   for(let x=-8;x<=8;x++) for(let z=-8;z<=8;z++) yield [{x,y:63,z},"minecraft:air"];
+  yield [PREVIOUS_MARKER,"minecraft:air"];
   yield [MARKER,"minecraft:lodestone"];
 }
 function execute(dimension){
