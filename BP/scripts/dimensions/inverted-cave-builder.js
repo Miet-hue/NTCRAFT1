@@ -1,0 +1,66 @@
+import { system } from "@minecraft/server";
+import { CAVE, CRYSTALS, floorHeight, isPoolCell } from "./inverted-cave-layout.js";
+const BLOCKS_PER_TICK = 96;
+const MARKER = {x:0,y:47,z:0};
+let built = false;
+let activeBuild = null;
+function* operations() {
+  for(let x=CAVE.min;x<=CAVE.max;x++) for(let z=CAVE.min;z<=CAVE.max;z++){
+    const pool=isPoolCell(x,z), top=pool?CAVE.pool.floorY:floorHeight(x,z);
+    for(let y=48;y<=top;y++){
+      const surface=y===top;
+      let type=surface?"minecraft:tuff":"minecraft:deepslate";
+      if(surface&&!pool&&(x*7+z*11)%13===0) type="minecraft:polished_basalt";
+      if(surface&&!pool&&(x*5-z*3)%17===0) type="minecraft:gravel";
+      yield [{x,y,z},type];
+    }
+    if(pool) for(let y=top+1;y<=53;y++) yield [{x,y,z},"minecraft:water"];
+  }
+  for(let i=CAVE.min;i<=CAVE.max;i++) for(let y=54;y<=73;y++){
+    for(const p of [{x:CAVE.min,z:i},{x:CAVE.min+1,z:i},{x:CAVE.max,z:i},{x:CAVE.max-1,z:i},{x:i,z:CAVE.min},{x:i,z:CAVE.min+1},{x:i,z:CAVE.max},{x:i,z:CAVE.max-1}]) yield [{x:p.x,y,z:p.z},"minecraft:deepslate_bricks"];
+  }
+  for(let x=CAVE.min+2;x<=CAVE.max-2;x++) for(let z=CAVE.min+2;z<=CAVE.max-2;z++) if((x*17+z*31)%11!==0) yield [{x,y:CAVE.ceilingY,z},"minecraft:basalt"];
+  for(let x=-12;x<=12;x+=6) for(let z=-12;z<=12;z+=6){
+    if(Math.abs(x)<5&&Math.abs(z)<5) continue;
+    const length=2+(Math.abs(x*3+z*5)%4);
+    for(let n=0;n<length;n++) yield [{x,y:CAVE.ceilingY-1-n,z},"minecraft:pointed_dripstone"];
+  }
+  for(const c of CRYSTALS){
+    const base=isPoolCell(c.x,c.z)?CAVE.pool.floorY:floorHeight(c.x,c.z);
+    for(let n=1;n<=c.h;n++) yield [{x:c.x,y:base+n,z:c.z},n===c.h?"minecraft:sea_lantern":"minecraft:amethyst_block"];
+    yield [{x:c.x+1,y:base+2,z:c.z},"minecraft:amethyst_block"];
+    yield [{x:c.x-1,y:base+2,z:c.z},"minecraft:amethyst_block"];
+  }
+  for(const p of [{x:-13,z:-3},{x:-9,z:7},{x:4,z:-13},{x:13,z:-4},{x:-4,z:13},{x:13,z:13}]){
+    const y=floorHeight(p.x,p.z)+1;
+    yield [{x:p.x,y,z:p.z},"minecraft:warped_roots"];
+    yield [{x:p.x,y:y+1,z:p.z},"minecraft:shroomlight"];
+    yield [{x:p.x+1,y,z:p.z},"minecraft:nether_sprouts"];
+  }
+  for(let x=-8;x<=8;x++) for(let z=-8;z<=8;z++) yield [{x,y:63,z},"minecraft:air"];
+  yield [MARKER,"minecraft:lodestone"];
+}
+function execute(dimension){
+  const iterator=operations();
+  return new Promise((resolve,reject)=>{
+    const task=system.runInterval(()=>{
+      try{
+        for(let n=0;n<BLOCKS_PER_TICK;n++){
+          const step=iterator.next();
+          if(step.done){system.clearRun(task);resolve();return;}
+          dimension.getBlock(step.value[0]).setType(step.value[1]);
+        }
+      }catch(error){system.clearRun(task);reject(error);}
+    },1);
+  });
+}
+export async function ensureInvertedCave(dimension){
+  if(built) return;
+  if(activeBuild) return activeBuild;
+  activeBuild=(async()=>{
+    if(dimension.getBlock(MARKER)?.typeId==="minecraft:lodestone"){built=true;return;}
+    await execute(dimension);
+    built=true;
+  })();
+  try{await activeBuild;}finally{activeBuild=null;}
+}
