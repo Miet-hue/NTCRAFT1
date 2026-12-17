@@ -13,10 +13,11 @@ test("Mundo Invertido declara dimensão void com identificador estável", async 
   assert.equal(components["minecraft:dimension_height"].height_range, 384);
 });
 
-test("fluxo de entrada e retorno prepara plataforma antes do teleporte", async () => {
+test("entrada carrega chunks antes de construir a plataforma e teleportar", async () => {
   const script = await readFile(resolve("BP/scripts/dimensions/inverted-world.js"), "utf8");
-  assert.match(script, /prepareLandingPlatform\(destination\)/);
+  assert.match(script, /await world\.tickingAreaManager\.createTickingArea/);
+  assert.match(script, /buildLandingPlatform\(destination\)/);
   assert.match(script, /player\.teleport\(SPAWN, \{ dimension: destination \}\)/);
+  assert.match(script, /world\.tickingAreaManager\.removeTickingArea\(areaId\)/);
   assert.match(script, /returnFromInvertedWorld/);
-  assert.match(script, /MAX_LOAD_ATTEMPTS/);
 });

@@ -1,22 +1,13 @@
-import { system, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
 
 const DIMENSION_ID = "ilha:mundo_invertido";
 const SPAWN = { x: 0, y: 65, z: 0 };
 const RETURN_FALLBACK = { x: -250, y: 90, z: -620 };
 const PLATFORM_RADIUS = 8;
-const MAX_LOAD_ATTEMPTS = 80;
 const returnPoints = new Map();
+const pendingEntries = new Set();
 
-function prepareLandingPlatform(dimension) {
-  const center = dimension.getBlock(SPAWN);
-  if (!center) return false;
-
-  for (let x = -PLATFORM_RADIUS; x <= PLATFORM_RADIUS; x++) {
-    for (let z = -PLATFORM_RADIUS; z <= PLATFORM_RADIUS; z++) {
-      if (!dimension.getBlock({ x, y: 63, z })) return false;
-    }
-  }
-
+function buildLandingPlatform(dimension) {
   for (let x = -PLATFORM_RADIUS; x <= PLATFORM_RADIUS; x++) {
     for (let z = -PLATFORM_RADIUS; z <= PLATFORM_RADIUS; z++) {
       const edge = Math.abs(x) === PLATFORM_RADIUS || Math.abs(z) === PLATFORM_RADIUS;
@@ -30,12 +21,11 @@ function prepareLandingPlatform(dimension) {
       dimension.getBlock({ x, y: 65, z }).setType("minecraft:sea_lantern");
     }
   }
-  return true;
 }
 
-export function enterInvertedWorld(player) {
-  if (player.dimension.id === DIMENSION_ID) {
-    player.sendMessage("§e[Ilha Viva]§r Você já está no Mundo Invertido.");
+export async function enterInvertedWorld(player) {
+  if (player.dimension.id === DIMENSION_ID || pendingEntries.has(player.id)) {
+    player.sendMessage("§e[Ilha Viva]§r Você já está entrando ou está no Mundo Invertido.");
     return;
   }
 
@@ -47,33 +37,33 @@ export function enterInvertedWorld(player) {
     return;
   }
 
+  const areaId = "ilha_invertido_" + player.id.replace(/[^a-zA-Z0-9_]/g, "_");
+  pendingEntries.add(player.id);
   returnPoints.set(player.id, {
     dimensionId: player.dimension.id,
     location: { x: player.location.x, y: player.location.y, z: player.location.z }
   });
 
   player.sendMessage("§5[Ilha Viva]§r Abrindo passagem para o Mundo Invertido...");
-  let attempts = 0;
-  const task = system.runInterval(() => {
-    attempts++;
-    try {
-      if (!prepareLandingPlatform(destination)) {
-        if (attempts < MAX_LOAD_ATTEMPTS) return;
-        system.clearRun(task);
-        player.sendMessage("§c[Ilha Viva]§r Não foi possível carregar a área de chegada. Você permaneceu no mundo original.");
-        return;
-      }
+  try {
+    await world.tickingAreaManager.createTickingArea(areaId, {
+      dimension: destination,
+      from: { x: -PLATFORM_RADIUS - 1, y: 62, z: -PLATFORM_RADIUS - 1 },
+      to: { x: PLATFORM_RADIUS + 1, y: 66, z: PLATFORM_RADIUS + 1 }
+    });
 
-      system.clearRun(task);
-      player.teleport(SPAWN, { dimension: destination });
-      player.sendMessage("§5[Ilha Viva]§r Você entrou no Mundo Invertido. Use §e/scriptevent ilha:retornar§5 para voltar.");
-    } catch (error) {
-      if (attempts >= MAX_LOAD_ATTEMPTS) {
-        system.clearRun(task);
-        player.sendMessage("§c[Ilha Viva]§r Falha ao preparar a chegada: " + String(error));
-      }
+    buildLandingPlatform(destination);
+    player.teleport(SPAWN, { dimension: destination });
+    player.sendMessage("§5[Ilha Viva]§r Você entrou no Mundo Invertido. Use §e/scriptevent ilha:retornar§5 para voltar.");
+  } catch (error) {
+    returnPoints.delete(player.id);
+    player.sendMessage("§c[Ilha Viva]§r Não foi possível preparar a chegada: " + String(error));
+  } finally {
+    if (world.tickingAreaManager.hasTickingArea(areaId)) {
+      world.tickingAreaManager.removeTickingArea(areaId);
     }
-  }, 1);
+    pendingEntries.delete(player.id);
+  }
 }
 
 export function returnFromInvertedWorld(player) {

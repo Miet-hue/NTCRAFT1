@@ -13,7 +13,7 @@
 - O ambiente ainda é uma dimensão vazia com uma plataforma segura; cavernas, lagos, cristais, vegetação, minérios e o chefe O Reflexo ainda não foram construídos.
 - A posição de retorno de contingência depende de a ilha final já existir nessa região.
 - Os testes automatizados validam JSON e fluxo estático, não substituem teste dentro do Minecraft Android.
-- A chegada usa tentativas limitadas para aguardar o carregamento do chunk; o comportamento precisa ser confirmado no cliente da versão-alvo.
+- A entrada usa uma ticking area temporária para garantir que os chunks estejam carregados antes da construção da plataforma.
 
 ## Teste no Minecraft
 
