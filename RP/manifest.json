@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Ilha Viva - Recursos",
+    "description": "Recursos visuais do mundo Ilha Viva para Minecraft Bedrock.",
+    "uuid": "c4b5e8d2-6f13-4a97-9c20-7d1e5f8a6303",
+    "version": [0, 1, 0],
+    "min_engine_version": [1, 26, 50]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "e8a2d4c6-7f10-4b35-8c91-2d6e4f7a5204",
+      "version": [0, 1, 0]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Ilha Viva - Comportamento",
+    "description": "Lógica do mundo Ilha Viva para Minecraft Bedrock.",
+    "uuid": "b71c1b6e-5f89-4b6d-9e42-1b7c4f9d2011",
+    "version": [0, 1, 0],
+    "min_engine_version": [1, 26, 50]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "0d93c6a4-1e7f-4f1c-8a22-9b5d7e3c4102",
+      "version": [0, 1, 0],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.10.0"
+    },
+    {
+      "uuid": "c4b5e8d2-6f13-4a97-9c20-7d1e5f8a6303",
+      "version": [0, 1, 0]
+    }
+  ]
+}

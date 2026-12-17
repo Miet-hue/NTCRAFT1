@@ -1,0 +1,43 @@
+name: Validar e empacotar Add-On
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ilha-viva-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Testes do terreno
+        run: npm test
+
+      - name: Validar pacotes
+        run: npm run validate
+
+      - name: Empacotar Add-On
+        run: python3 tools/package_addon.py
+
+      - name: Publicar arquivo .mcaddon
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ilha-Viva-mcaddon
+          path: dist/IlhaViva.mcaddon
+          if-no-files-found: error
