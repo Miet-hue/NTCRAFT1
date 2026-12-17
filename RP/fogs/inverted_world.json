@@ -1,0 +1,28 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "ilha:nevoa_invertida"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 5.0,
+        "fog_end": 34.0,
+        "fog_color": "#21172F",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 0.0,
+        "fog_end": 26.0,
+        "fog_color": "#171020",
+        "render_distance_type": "fixed"
+      },
+      "water": {
+        "fog_start": 0.0,
+        "fog_end": 18.0,
+        "fog_color": "#281832",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

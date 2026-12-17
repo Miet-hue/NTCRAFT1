@@ -23,7 +23,14 @@ if (!bp.dependencies.some((dependency) => dependency.uuid === rp.header.uuid)) {
   errors.push("Behavior Pack não declara dependência do Resource Pack.");
 }
 
-for (const path of ["BP/scripts/main.js", "BP/scripts/island/generator.js", "BP/scripts/island/terrain.js"]) {
+for (const path of [
+  "BP/scripts/main.js",
+  "BP/scripts/island/generator.js",
+  "BP/scripts/island/terrain.js",
+  "BP/scripts/dimensions/inverted-world.js",
+  "BP/dimensions/mundo_invertido.json",
+  "RP/fogs/inverted_world.json"
+]) {
   try {
     await access(path);
   } catch {
@@ -31,9 +38,25 @@ for (const path of ["BP/scripts/main.js", "BP/scripts/island/generator.js", "BP/
   }
 }
 
+try {
+  const fog = JSON.parse(await readFile("RP/fogs/inverted_world.json", "utf8"));
+  const settings = fog["minecraft:fog_settings"];
+  if (settings?.description?.identifier !== "ilha:nevoa_invertida") {
+    errors.push("Identificador da névoa do Mundo Invertido inválido.");
+  }
+  for (const mode of ["air", "weather", "water"]) {
+    const values = settings?.distance?.[mode];
+    if (!values || typeof values.fog_color !== "string" || values.fog_start > values.fog_end) {
+      errors.push("Configuração de névoa inválida para: " + mode);
+    }
+  }
+} catch (error) {
+  errors.push("JSON da névoa inválido: " + String(error));
+}
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
 
-console.log("Validação concluída: manifestos, UUIDs, dependências e arquivos essenciais estão consistentes.");
+console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão e névoa estão consistentes.");
