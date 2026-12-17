@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import shutil
 import struct
 import tempfile
@@ -24,6 +23,8 @@ def validate_world_dir(world_dir: Path) -> None:
         raise SystemExit("Mundo-base inválido: level.dat não encontrado.")
     if not (world_dir / "db").is_dir():
         raise SystemExit("Mundo-base inválido: diretório db/ (LevelDB) não encontrado.")
+    if not (world_dir / "db" / "CURRENT").is_file():
+        raise SystemExit("Mundo-base inválido: db/CURRENT não encontrado.")
 
 
 def safe_extract_mcworld(source: Path, destination: Path) -> Path:
@@ -86,13 +87,56 @@ def read_heightfield(path: Path):
     return samples["height"], samples["biome"], width, length, origin_x, origin_z, sea_level
 
 
-def write_terrain_to_world(level, terrain_file: Path, layout: dict, batch_size: int = 128) -> dict:
-    """Materialize terrain into real Bedrock chunks through Amulet Core."""
+def build_block_section(surface, codes, section_y: int, sea_level: int, block_ids: dict):
+    """Build one 16³ chunk section with vectorized NumPy masks (no per-block Python loops)."""
+    import numpy as np
+
+    y_values = section_y * 16 + np.arange(16, dtype=np.int16)[None, :, None]
+    surface_3d = surface[:, None, :]
+    section = np.full((16, 16, 16), block_ids["air"], dtype=np.uint32)
+
+    stone_mask = surface_3d >= y_values + 3
+    subsoil_mask = (surface_3d > y_values) & (surface_3d < y_values + 3)
+    top_mask = surface_3d == y_values
+    water_mask = (surface_3d < y_values) & (y_values <= sea_level)
+
+    section[stone_mask] = block_ids["stone"]
+    sand_subsoil = subsoil_mask & (codes[:, None, :] <= 1)
+    dirt_subsoil = subsoil_mask & (codes[:, None, :] > 1)
+    section[sand_subsoil] = block_ids["sand"]
+    section[dirt_subsoil] = block_ids["dirt"]
+
+    top_ids = np.where(
+        surface >= 155,
+        block_ids["snow_block"],
+        np.where(
+            (codes == 5) & (surface >= 115),
+            block_ids["stone"],
+            np.where((codes <= 1), block_ids["sand"], block_ids["grass_block"]),
+        ),
+    ).astype(np.uint32)
+    section[top_mask] = np.broadcast_to(top_ids[:, None, :], section.shape)[top_mask]
+    section[water_mask] = block_ids["water"]
+    section[y_values == 0] = block_ids["bedrock"]
+    return section
+
+
+def write_terrain_to_world(
+    level,
+    terrain_file: Path,
+    layout: dict,
+    progress_interval: int = 128,
+    save_interval: int = 1024,
+) -> dict:
+    """Materialize terrain into Bedrock chunks using vectorized section generation."""
     try:
         import numpy as np
         from amulet.api.block import Block
     except ImportError as exc:
         raise SystemExit("Amulet Core e numpy são necessários. Instale requirements-world.txt.") from exc
+
+    if progress_interval < 1 or save_interval < 1:
+        raise ValueError("Os intervalos de progresso e salvamento precisam ser positivos.")
 
     heights, biome_codes, width, length, origin_x, origin_z, sea_level = read_heightfield(terrain_file)
     target = layout["target"]
@@ -121,74 +165,66 @@ def write_terrain_to_world(level, terrain_file: Path, layout: dict, batch_size: 
     }
 
     chunks_written = 0
+    chunks_scanned = 0
     land_columns = 0
     max_height = int(heights.max())
     min_height = int(heights.min())
+    total_chunks = (width // 16) * (length // 16)
+
+    print(
+        f"Iniciando terreno: {width}x{length}; {total_chunks} chunks; "
+        f"altura {min_height}..{max_height}; nível do mar {sea_level}.",
+        flush=True,
+    )
 
     for zi in range(0, length, 16):
         for xi in range(0, width, 16):
-            # Source samples are Z-major; Amulet chunk arrays are indexed X,Y,Z.
+            chunks_scanned += 1
             surface = heights[zi:zi + 16, xi:xi + 16].T.astype(np.int16, copy=False)
             codes = biome_codes[zi:zi + 16, xi:xi + 16].T
             land_mask = surface > sea_level
-            if not bool(land_mask.any()):
-                continue
 
-            land_columns += int(land_mask.sum())
-            world_x = origin_x - width // 2 + xi
-            world_z = origin_z - length // 2 + zi
-            chunk = level.create_chunk(world_x // 16, world_z // 16, DIMENSION)
-            chunk_max = int(surface.max())
-            top_ids = np.where(
-                surface >= 155,
-                block_ids["snow_block"],
-                np.where(
-                    (codes == 5) & (surface >= 115),
-                    block_ids["stone"],
-                    np.where((codes <= 1), block_ids["sand"], block_ids["grass_block"]),
-                ),
-            ).astype(np.uint32)
+            if bool(land_mask.any()):
+                land_columns += int(land_mask.sum())
+                world_x = origin_x - width // 2 + xi
+                world_z = origin_z - length // 2 + zi
+                chunk = level.create_chunk(world_x // 16, world_z // 16, DIMENSION)
+                chunk_max = int(surface.max())
 
-            for section_y in range(0, chunk_max // 16 + 1):
-                section = np.full((16, 16, 16), block_ids["air"], dtype=np.uint32)
-                for local_y in range(16):
-                    y = section_y * 16 + local_y
-                    if y == 0:
-                        layer = np.full((16, 16), block_ids["bedrock"], dtype=np.uint32)
-                    else:
-                        layer = np.full((16, 16), block_ids["air"], dtype=np.uint32)
-                        stone_mask = surface >= y + 3
-                        subsoil_mask = (surface > y) & (surface < y + 3)
-                        top_mask = surface == y
-                        water_mask = (surface < y) & (y <= sea_level)
+                for section_y in range(0, chunk_max // 16 + 1):
+                    section = build_block_section(surface, codes, section_y, sea_level, block_ids)
+                    chunk.blocks.add_section(section_y, section)
 
-                        layer[stone_mask] = block_ids["stone"]
-                        sand_subsoil = subsoil_mask & (codes <= 1)
-                        dirt_subsoil = subsoil_mask & (codes > 1)
-                        layer[sand_subsoil] = block_ids["sand"]
-                        layer[dirt_subsoil] = block_ids["dirt"]
-                        layer[top_mask] = top_ids[top_mask]
-                        layer[water_mask] = block_ids["water"]
-                    section[:, local_y, :] = layer
+                chunk.biomes.convert_to_2d()
+                biome_grid = np.empty((16, 16), dtype=np.uint32)
+                for code, biome_id in biome_ids.items():
+                    biome_grid[codes == code] = biome_id
+                chunk.biomes[:] = biome_grid
+                chunk.changed = True
+                chunks_written += 1
 
-                chunk.blocks.add_section(section_y, section)
+                if chunks_written % save_interval == 0:
+                    print(
+                        f"Salvando lote: {chunks_written} chunks gravados "
+                        f"({chunks_scanned}/{total_chunks} examinados).",
+                        flush=True,
+                    )
+                    level.save()
+                    level.purge()
+                    print(f"Salvamento concluído: {chunks_written} chunks.", flush=True)
 
-            # Bedrock uses a 2D biome grid. Assign real biome palette indices.
-            chunk.biomes.convert_to_2d()
-            biome_grid = np.empty((16, 16), dtype=np.uint32)
-            for code, biome_id in biome_ids.items():
-                biome_grid[codes == code] = biome_id
-            chunk.biomes[:] = biome_grid
-            chunk.changed = True
-            chunks_written += 1
+            if chunks_scanned % progress_interval == 0:
+                print(
+                    f"Progresso: {chunks_scanned}/{total_chunks} chunks examinados; "
+                    f"{chunks_written} gravados.",
+                    flush=True,
+                )
 
-            if chunks_written % batch_size == 0:
-                level.save()
-                level.purge()
-                print(f"Chunks de terreno gravados: {chunks_written}", flush=True)
-
+    print(f"Salvamento final de {chunks_written} chunks...", flush=True)
     level.save()
+    print("Salvamento final concluído.", flush=True)
     return {
+        "chunks_scanned": chunks_scanned,
         "chunks_written": chunks_written,
         "land_columns": land_columns,
         "height_min": min_height,
