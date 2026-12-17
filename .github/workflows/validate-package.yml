@@ -21,6 +21,14 @@ jobs:
       - name: Baixar repositório
         uses: actions/checkout@v4
 
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependência dos testes Python
+        run: python -m pip install "numpy~=1.26.0"
+
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:

@@ -89,7 +89,8 @@ class VectorizedSectionTests(unittest.TestCase):
 
         section = build_block_section(surface, codes, 3, 63, ids)
         self.assertTrue(np.all(section[:, 13:16, :] == ids["water"]))
-        self.assertTrue(np.all(section[:, 0:13, :] == ids["stone"]))
+        self.assertTrue(np.all(section[:, 0:10, :] == ids["stone"]))
+        self.assertTrue(np.all(section[:, 10:13, :] == ids["sand"]))
 
 
 if __name__ == "__main__":
