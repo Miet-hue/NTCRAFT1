@@ -1,64 +1,50 @@
-import { readFile, access } from "node:fs/promises";
+import { readFile, access, readdir } from "node:fs/promises";
 
 const bp = JSON.parse(await readFile("BP/manifest.json", "utf8"));
 const rp = JSON.parse(await readFile("RP/manifest.json", "utf8"));
-
 const errors = [];
-const uuids = [
-  bp.header.uuid,
-  ...bp.modules.map((module) => module.uuid),
-  rp.header.uuid,
-  ...rp.modules.map((module) => module.uuid)
-];
-
+const uuids = [bp.header.uuid, ...bp.modules.map(m => m.uuid), rp.header.uuid, ...rp.modules.map(m => m.uuid)];
 if (new Set(uuids).size !== uuids.length) errors.push("UUID duplicado entre os pacotes.");
 if (bp.format_version !== 2 || rp.format_version !== 2) errors.push("Manifesto deve usar format_version 2.");
-if (!bp.modules.some((module) => module.type === "script" && module.entry === "scripts/main.js")) {
-  errors.push("Behavior Pack sem módulo script ou entrypoint esperado.");
-}
-if (!bp.dependencies.some((dependency) => dependency.module_name === "@minecraft/server")) {
-  errors.push("Dependência @minecraft/server ausente.");
-}
-if (!bp.dependencies.some((dependency) => dependency.uuid === rp.header.uuid)) {
-  errors.push("Behavior Pack não declara dependência do Resource Pack.");
-}
+if (!bp.modules.some(m => m.type === "script" && m.entry === "scripts/main.js")) errors.push("Behavior Pack sem entrypoint esperado.");
+if (!bp.dependencies.some(d => d.module_name === "@minecraft/server")) errors.push("Dependência @minecraft/server ausente.");
+if (!bp.dependencies.some(d => d.uuid === rp.header.uuid)) errors.push("Behavior Pack não declara dependência do Resource Pack.");
 
 for (const path of [
-  "BP/scripts/main.js",
-  "BP/scripts/island/generator.js",
-  "BP/scripts/island/terrain.js",
-  "BP/scripts/dimensions/inverted-world.js",
-  "BP/scripts/villages/village-layout.js",
-  "BP/scripts/villages/village-builder.js",
-  "BP/dimensions/mundo_invertido.json",
-  "RP/fogs/inverted_world.json"
+  "BP/scripts/main.js","BP/scripts/island/generator.js","BP/scripts/island/terrain.js",
+  "BP/scripts/dimensions/inverted-world.js","BP/scripts/villages/village-layout.js",
+  "BP/scripts/villages/village-builder.js","BP/dimensions/mundo_invertido.json",
+  "RP/fogs/inverted_world.json","RP/textures/terrain_texture.json",
+  "RP/texts/languages.json","RP/texts/pt_BR.lang","RP/texts/en_US.lang"
 ]) {
-  try {
-    await access(path);
-  } catch {
-    errors.push("Arquivo obrigatório ausente: " + path);
-  }
+  try { await access(path); } catch { errors.push("Arquivo obrigatório ausente: " + path); }
 }
 
 try {
   const fog = JSON.parse(await readFile("RP/fogs/inverted_world.json", "utf8"));
   const settings = fog["minecraft:fog_settings"];
-  if (settings?.description?.identifier !== "ilha:nevoa_invertida") {
-    errors.push("Identificador da névoa do Mundo Invertido inválido.");
-  }
-  for (const mode of ["air", "weather", "water"]) {
+  if (settings?.description?.identifier !== "ilha:nevoa_invertida") errors.push("Identificador da névoa inválido.");
+  for (const mode of ["air","weather","water"]) {
     const values = settings?.distance?.[mode];
-    if (!values || typeof values.fog_color !== "string" || values.fog_start > values.fog_end) {
-      errors.push("Configuração de névoa inválida para: " + mode);
-    }
+    if (!values || typeof values.fog_color !== "string" || values.fog_start > values.fog_end) errors.push("Configuração de névoa inválida: " + mode);
   }
-} catch (error) {
-  errors.push("JSON da névoa inválido: " + String(error));
-}
+} catch (error) { errors.push("JSON da névoa inválido: " + String(error)); }
 
-if (errors.length) {
-  console.error(errors.join("\n"));
-  process.exit(1);
-}
+const ids = ["cinza_pedra","cinza_terra","cinza_grama","cinza_areia","cinza_madeira","cinza_deepslate","cinza_tuff","cinza_basalt","cinza_cascalho","cinza_tijolos_deepslate"];
+try {
+  const atlas = JSON.parse(await readFile("RP/textures/terrain_texture.json", "utf8"));
+  const blockFiles = new Set(await readdir("BP/blocks"));
+  for (const id of ids) {
+    if (!blockFiles.has(id + ".json")) errors.push("Definição de bloco ausente: " + id);
+    const block = JSON.parse(await readFile("BP/blocks/" + id + ".json", "utf8"));
+    if (block["minecraft:block"]?.description?.identifier !== "ilha:" + id) errors.push("Identificador de bloco inválido: " + id);
+    if (!block["minecraft:block"]?.components?.["minecraft:material_instances"]) errors.push("Material ausente: " + id);
+  }
+  for (const [id, entry] of Object.entries(atlas.texture_data)) {
+    const texture = typeof entry.textures === "string" ? entry.textures : entry.textures?.path;
+    if (texture) try { await access("RP/" + texture + ".png"); } catch { errors.push("Textura PNG ausente: " + id); }
+  }
+} catch (error) { errors.push("Configuração dos blocos cinzentos inválida: " + String(error)); }
 
-console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa e vilas estão consistentes.");
+if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas e blocos cinzentos estão consistentes.");

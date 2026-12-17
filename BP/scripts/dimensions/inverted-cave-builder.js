@@ -1,7 +1,8 @@
 import { system } from "@minecraft/server";
 import { CAVE, CRYSTALS, floorHeight, isPoolCell } from "./inverted-cave-layout.js";
 const BLOCKS_PER_TICK = 96;
-const MARKER = {x:0,y:47,z:0};
+// Novo marcador força a atualização de cavernas construídas pela versão anterior.
+const MARKER = {x:1,y:47,z:0};
 let built = false;
 let activeBuild = null;
 function* operations() {
@@ -9,17 +10,17 @@ function* operations() {
     const pool=isPoolCell(x,z), top=pool?CAVE.pool.floorY:floorHeight(x,z);
     for(let y=48;y<=top;y++){
       const surface=y===top;
-      let type=surface?"minecraft:tuff":"minecraft:deepslate";
-      if(surface&&!pool&&(x*7+z*11)%13===0) type="minecraft:polished_basalt";
-      if(surface&&!pool&&(x*5-z*3)%17===0) type="minecraft:gravel";
+      let type=surface?"ilha:cinza_tuff":"ilha:cinza_deepslate";
+      if(surface&&!pool&&(x*7+z*11)%13===0) type="ilha:cinza_basalt";
+      if(surface&&!pool&&(x*5-z*3)%17===0) type="ilha:cinza_cascalho";
       yield [{x,y,z},type];
     }
     if(pool) for(let y=top+1;y<=53;y++) yield [{x,y,z},"minecraft:water"];
   }
   for(let i=CAVE.min;i<=CAVE.max;i++) for(let y=54;y<=73;y++){
-    for(const p of [{x:CAVE.min,z:i},{x:CAVE.min+1,z:i},{x:CAVE.max,z:i},{x:CAVE.max-1,z:i},{x:i,z:CAVE.min},{x:i,z:CAVE.min+1},{x:i,z:CAVE.max},{x:i,z:CAVE.max-1}]) yield [{x:p.x,y,z:p.z},"minecraft:deepslate_bricks"];
+    for(const p of [{x:CAVE.min,z:i},{x:CAVE.min+1,z:i},{x:CAVE.max,z:i},{x:CAVE.max-1,z:i},{x:i,z:CAVE.min},{x:i,z:CAVE.min+1},{x:i,z:CAVE.max},{x:i,z:CAVE.max-1}]) yield [{x:p.x,y,z:p.z},"ilha:cinza_tijolos_deepslate"];
   }
-  for(let x=CAVE.min+2;x<=CAVE.max-2;x++) for(let z=CAVE.min+2;z<=CAVE.max-2;z++) if((x*17+z*31)%11!==0) yield [{x,y:CAVE.ceilingY,z},"minecraft:basalt"];
+  for(let x=CAVE.min+2;x<=CAVE.max-2;x++) for(let z=CAVE.min+2;z<=CAVE.max-2;z++) if((x*17+z*31)%11!==0) yield [{x,y:CAVE.ceilingY,z},"ilha:cinza_basalt"];
   for(let x=-12;x<=12;x+=6) for(let z=-12;z<=12;z+=6){
     if(Math.abs(x)<5&&Math.abs(z)<5) continue;
     const length=2+(Math.abs(x*3+z*5)%4);

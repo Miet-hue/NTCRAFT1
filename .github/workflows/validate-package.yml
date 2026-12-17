@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ilha-viva-validation-${{ github.ref }}
+  group: ilha-viva-validation-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -34,6 +34,9 @@ jobs:
 
       - name: Gerar heightfield e preview de validação
         run: python3 tools/generate_terrain.py --output /tmp/ilha-viva.ivterrain --preview /tmp/ilha-viva-heightmap.pgm
+
+      - name: Gerar blocos e texturas cinzentas do Mundo Invertido
+        run: python3 tools/generate_inverted_pack.py
 
       - name: Validar pacotes
         run: npm run validate
