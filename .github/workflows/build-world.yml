@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       base_world_url:
-        description: "URL do mundo oceânico Bedrock estável (base MIT do CurseForge)"
+        description: "URL direta do arquivo .mcworld no CDN oficial do CurseForge (licença MIT)"
         required: true
         type: string
-        default: "https://www.curseforge.com/minecraft-bedrock/maps/water-only-world/files/9043287/download"
+        default: "https://edge.forgecdn.net/files/9043/287/Water%20only%20world%20Achievements%20Enabled.mcworld"
 
 permissions:
   contents: read
