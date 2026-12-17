@@ -14,6 +14,7 @@ function* operations() {
       if(surface&&!pool&&(x*7+z*11)%13===0) type="ilha:cinza_basalt";
       if(surface&&!pool&&(x*5-z*3)%17===0) type="ilha:cinza_cascalho";
       if(surface&&!pool&&(x*11+z*7)%23===0) type="ilha:cinza_pedregulho";
+      if(surface&&!pool&&(x*13-z*7)%19===0) type="ilha:cinza_pedra";
       yield [{x,y,z},type];
     }
     if(pool) for(let y=top+1;y<=53;y++) yield [{x,y,z},"minecraft:water"];
@@ -46,8 +47,9 @@ function* operations() {
 
   for(let i=CAVE.min;i<=CAVE.max;i++) for(let y=54;y<=73;y++){
     for(const p of [{x:CAVE.min,z:i},{x:CAVE.min+1,z:i},{x:CAVE.max,z:i},{x:CAVE.max-1,z:i},{x:i,z:CAVE.min},{x:i,z:CAVE.min+1},{x:i,z:CAVE.max},{x:i,z:CAVE.max-1}]){
-      const mossy=(p.x*3+p.z*5+y)%7===0;
-      yield [{x:p.x,y,z:p.z},mossy?"ilha:cinza_pedra_musgosa":"ilha:cinza_tijolos_pedra"];
+      const pattern=(p.x*3+p.z*5+y)%11;
+      const type=pattern===0?"ilha:cinza_tijolos_deepslate":pattern===1?"ilha:cinza_pedra_musgosa":"ilha:cinza_tijolos_pedra";
+      yield [{x:p.x,y,z:p.z},type];
     }
   }
   for(let x=CAVE.min+2;x<=CAVE.max-2;x++) for(let z=CAVE.min+2;z<=CAVE.max-2;z++) if((x*17+z*31)%11!==0) yield [{x,y:CAVE.ceilingY,z},"ilha:cinza_basalt"];
