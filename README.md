@@ -1,42 +1,36 @@
-# Ilha Viva — Mundo personalizado para Minecraft Bedrock
+# Ilha Viva — Minecraft Bedrock
 
-Projeto para Minecraft Bedrock Android. A entrega principal será um mundo completo (.mcworld) com Behavior Pack e Resource Pack integrados. O .mcaddon será complementar para distribuição e atualização dos pacotes.
+Projeto de mundo de sobrevivência e exploração para Minecraft Bedrock.
 
-## Estado real
+## Estado atual
 
-O repositório contém a fundação dos pacotes e um protótipo experimental de terreno 128 × 128. **Ainda não contém a ilha final, as três vilas construídas, os modelos visuais nem um mundo Bedrock salvo pronto para jogar.**
+- Layout declarativo da ilha 2.048 × 2.048 e reserva de coordenadas para três vilas.
+- Gerador determinístico de heightfield 2.048 × 2.048, com costa irregular, relevo e classes de bioma.
+- Montador de `.mcworld` que integra BP/RP a um mundo Bedrock exportado real.
+- **Ainda não existe um save Bedrock final jogável.** O heightfield é um formato intermediário, não LevelDB.
 
-O layout aprovado da ilha de 2.048 × 2.048 blocos está em world/ilha-viva-world.json. Ele reserva as áreas das vilas pesqueira, mineiradora e montanhosa e as zonas de exploração. Coordenadas planejadas não significam que o terreno já foi gerado.
+## Gerar terreno intermediário
 
-## Arquitetura do mundo
+```bash
+python3 tools/generate_terrain.py
+```
 
-- BP/: scripts e comportamento.
-- RP/: recursos visuais, modelos, texturas e animações.
-- world/: especificação declarativa do mapa e das regiões.
-- tools/build_world.py: integra BP/RP a uma pasta de mundo Bedrock exportada e cria um .mcworld.
-- tools/package_addon.py: cria o .mcaddon complementar.
-- docs/ARQUITETURA-MUNDO.md: detalhes e limites do empacotamento.
+Gera `dist/ilha-viva.ivterrain` e `dist/ilha-viva-heightmap.pgm`. Detalhes do formato e limitações: [docs/GERACAO-TERRENO.md](docs/GERACAO-TERRENO.md).
 
-O montador de .mcworld exige um mundo Bedrock real contendo level.dat e db/. Ele não fabrica banco LevelDB nem finge que um ZIP é um mundo válido.
+## Testes
 
-## Montar um .mcworld
+```bash
+npm test
+npm run validate
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+```
 
-Com uma pasta de mundo Bedrock previamente exportada:
+## Montar mundo Bedrock
 
-    python3 tools/build_world.py --source-world /caminho/para/mundo-bedrock --output dist/IlhaViva.mcworld
+O montador `tools/build_world.py` exige uma pasta exportada do Minecraft Bedrock contendo `level.dat` e `db/`. Ele não fabrica banco de mundo.
 
-O script instala os dois pacotes no mundo, cria os manifestos de ativação e verifica a estrutura ZIP. Isso ainda não substitui a validação de abertura e jogabilidade no Minecraft Android.
+```bash
+python3 tools/build_world.py --source-world /caminho/para/mundo-exportado
+```
 
-## Testes locais
-
-    npm test
-    npm run validate
-    python3 tools/package_addon.py
-
-## Próximas etapas de conteúdo
-
-1. Produzir o terreno real da ilha conforme o layout aprovado.
-2. Construir as três vilas e conectar seus caminhos e pontos de interesse.
-3. Implementar sistemas de sobrevivência, economia, criaturas e veículos.
-4. Construir o Mundo Invertido e o chefe O Reflexo.
-5. Validar importação, jogabilidade, estabilidade e desempenho no Android.
+O heightfield ainda precisa de um adaptador de chunks compatível com a versão Bedrock-alvo antes de ser gravado nesse mundo. Não importar o arquivo `.ivterrain` no Minecraft.

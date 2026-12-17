@@ -26,8 +26,14 @@ jobs:
         with:
           node-version: 22
 
-      - name: Testes do terreno
+      - name: Testes do terreno JavaScript
         run: npm test
+
+      - name: Testes do gerador 2048x2048
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+
+      - name: Gerar heightfield e preview de validação
+        run: python3 tools/generate_terrain.py --output /tmp/ilha-viva.ivterrain --preview /tmp/ilha-viva-heightmap.pgm
 
       - name: Validar pacotes
         run: npm run validate
