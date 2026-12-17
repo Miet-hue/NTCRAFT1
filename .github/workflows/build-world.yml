@@ -41,6 +41,12 @@ jobs:
       - name: Instalar editor de chunks Bedrock
         run: python -m pip install -r requirements-world.txt
 
+      - name: Gerar blocos e texturas cinzentas do Mundo Invertido
+        run: python tools/generate_inverted_pack.py
+
+      - name: Gerar fauna alienígena e assets
+        run: python tools/generate_fauna.py
+
       - name: Testes do projeto
         run: |
           npm test
