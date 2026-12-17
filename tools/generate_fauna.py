@@ -115,9 +115,33 @@ def client_entity(spec):
       "materials":{"default":"entity_alphatest"},
       "textures":{"default":"textures/entity/"+spec["id"]},
       "geometry":{"default":"geometry.ilha."+spec["id"]},
+      "animations":{"movement":"controller.animation.ilha_fauna.movement","idle":"animation.ilha."+spec["id"]+".idle","walk":"animation.ilha."+spec["id"]+".walk"},
+      "scripts":{"animate":["movement"]},
       "render_controllers":["controller.render.ilha_fauna"],
       "spawn_egg":{"base_color":"#8BC9B5","overlay_color":"#F4E6A8"}
     }}}
+
+def animations(spec):
+    sid=spec["id"]
+    idle={"body":{"rotation":["math.sin(query.anim_time * 3.14159) * 1.5",0,"math.sin(query.anim_time * 1.5708)"],"position":[0,"math.sin(query.anim_time * 3.14159) * 0.35",0]},"head":{"rotation":["math.sin(query.anim_time * 2.4) * 2.5",0,"math.sin(query.anim_time * 1.7) * 2.0"]}}
+    walk={"body":{"rotation":["math.sin(query.anim_time * 38.17) * 2.5",0,0],"position":[0,"math.abs(math.sin(query.anim_time * 38.17)) * 0.45",0]},"leg_front_left":{"rotation":["math.cos(query.anim_time * 38.17) * 28.0",0,0]},"leg_back_right":{"rotation":["math.cos(query.anim_time * 38.17) * 28.0",0,0]},"leg_front_right":{"rotation":["math.cos(query.anim_time * 38.17) * -28.0",0,0]},"leg_back_left":{"rotation":["math.cos(query.anim_time * 38.17) * -28.0",0,0]}}
+    if sid=="lumilu":
+        idle["sprout_left"]={"rotation":["math.sin(query.anim_time * 3.0) * 5.0",0,0]}
+        idle["sprout_right"]={"rotation":["math.sin(query.anim_time * 3.0 + 1.2) * -5.0",0,0]}
+        walk["sprout_left"]=idle["sprout_left"]; walk["sprout_right"]=idle["sprout_right"]
+    elif sid=="bolhote":
+        idle["fin"]={"rotation":["math.sin(query.anim_time * 2.8) * 7.0",0,0]}
+        idle["crest"]={"rotation":["math.sin(query.anim_time * 2.1) * 3.0",0,0]}
+        walk["fin"]={"rotation":["math.sin(query.anim_time * 38.17) * 9.0",0,0]}; walk["crest"]=idle["crest"]
+    else:
+        idle["tail"]={"rotation":["math.sin(query.anim_time * 2.5) * 8.0",0,0]}
+        idle["horn_left"]={"rotation":[0,0,"math.sin(query.anim_time * 2.0) * 2.0"]}
+        idle["horn_right"]={"rotation":[0,0,"math.sin(query.anim_time * 2.0 + 1.0) * -2.0"]}
+        walk["tail"]={"rotation":["math.sin(query.anim_time * 38.17) * 10.0",0,0]}
+    return {"format_version":"1.8.0","animations":{"animation.ilha."+sid+".idle":{"loop":True,"animation_length":2.0,"bones":idle},"animation.ilha."+sid+".walk":{"loop":True,"anim_time_update":"query.modified_distance_moved","bones":walk}}}
+
+def animation_controller():
+    return {"format_version":"1.17.30","animation_controllers":{"controller.animation.ilha_fauna.movement":{"initial_state":"default","states":{"default":{"animations":["idle"],"transitions":[{"moving":"query.modified_move_speed > 0.01"}]},"moving":{"animations":["walk"],"transitions":[{"default":"query.modified_move_speed <= 0.01"}]}}}}}
 
 def spawn_rule(spec):
     return {"format_version":"2.0.0","minecraft:spawn_rules":{"description":{
@@ -146,6 +170,14 @@ def generate(root=ROOT):
             path.write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
             count+=1
         write_png(root/"RP/textures/entity"/(sid+".png"),texture(spec))
+        animation_path=root/"RP/animations"/(sid+".animation.json")
+        animation_path.parent.mkdir(parents=True,exist_ok=True)
+        animation_path.write_text(json.dumps(animations(spec),indent=2)+"\n",encoding="utf-8")
+        count+=1
+    controller_path=root/"RP/animation_controllers/fauna.animation_controllers.json"
+    controller_path.parent.mkdir(parents=True,exist_ok=True)
+    controller_path.write_text(json.dumps(animation_controller(),indent=2)+"\n",encoding="utf-8")
+    count+=1
     rc={"format_version":"1.8.0","render_controllers":{"controller.render.ilha_fauna":{
       "geometry":"Geometry.default","materials":[{"*":"Material.default"}],"textures":["Texture.default"]
     }}}

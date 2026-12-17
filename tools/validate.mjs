@@ -59,10 +59,18 @@ for (const id of fauna) {
     if (client?.description?.geometry?.default !== "geometry.ilha." + id) errors.push("Referência de geometria inválida: " + id);
     if (geometry?.[0]?.description?.identifier !== "geometry.ilha." + id) errors.push("Geometria ausente: " + id);
     await access("RP/textures/entity/" + id + ".png");
+    const animations = JSON.parse(await readFile("RP/animations/" + id + ".animation.json","utf8")).animations;
+    if (!animations?.["animation.ilha."+id+".idle"] || !animations?.["animation.ilha."+id+".walk"]) errors.push("Animações idle/walk ausentes: " + id);
+    if (client?.description?.animations?.movement !== "controller.animation.ilha_fauna.movement") errors.push("Controlador de animação não associado: " + id);
+    if (!client?.description?.scripts?.animate?.includes("movement")) errors.push("Script de animação ausente: " + id);
   } catch (error) { errors.push("Fauna incompleta (" + id + "): " + String(error)); }
 }
 try { await access("RP/render_controllers/fauna.render_controllers.json"); }
 catch { errors.push("Render controller da fauna ausente."); }
+try {
+  const controller = JSON.parse(await readFile("RP/animation_controllers/fauna.animation_controllers.json","utf8"))["animation_controllers"]?.["controller.animation.ilha_fauna.movement"];
+  if (!controller?.states?.default?.animations?.includes("idle") || !controller?.states?.moving?.animations?.includes("walk")) errors.push("Estados idle/walk do controlador de animação inválidos.");
+} catch (error) { errors.push("Controlador de animação da fauna ausente ou inválido: " + String(error)); }
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 17 blocos cinzentos e 3 espécies alienígenas estão consistentes.");
