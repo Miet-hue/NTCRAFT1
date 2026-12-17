@@ -1,11 +1,12 @@
 import json
 import tempfile
 import unittest
+import sys
 from pathlib import Path
 
-from generate_terrain import HEADER, MAGIC, SAMPLE, BIOMES, generate, sample_column
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from generate_terrain import HEADER, MAGIC, SAMPLE, BIOMES, generate, sample_column
 
 
 class TerrainGenerationTests(unittest.TestCase):

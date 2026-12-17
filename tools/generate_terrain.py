@@ -88,7 +88,7 @@ def sample_column(x: int, z: int, width: int, length: int, sea: int,
     elevation = elevation * (1.0 - influence * 0.42) + target * (influence * 0.42)
     height = max(sea + 1, min(190, round(elevation)))
 
-    if coast > 0.88 or height <= sea + 3:
+    if coast > 0.88 or height <= sea + 3 or (region_id == "fishing_coast" and influence > 0.15):
         biome = BIOMES["beach"]
     elif region_id == "mountain_village" or height >= sea + 34:
         biome = BIOMES["mountain"]
