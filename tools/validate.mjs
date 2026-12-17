@@ -28,6 +28,8 @@ for (const path of [
   "BP/scripts/island/generator.js",
   "BP/scripts/island/terrain.js",
   "BP/scripts/dimensions/inverted-world.js",
+  "BP/scripts/villages/village-layout.js",
+  "BP/scripts/villages/village-builder.js",
   "BP/dimensions/mundo_invertido.json",
   "RP/fogs/inverted_world.json"
 ]) {
@@ -59,4 +61,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão e névoa estão consistentes.");
+console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa e vilas estão consistentes.");
