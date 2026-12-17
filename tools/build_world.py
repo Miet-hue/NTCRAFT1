@@ -117,7 +117,8 @@ def build_block_section(surface, codes, section_y: int, sea_level: int, block_id
     ).astype(np.uint32)
     section[top_mask] = np.broadcast_to(top_ids[:, None, :], section.shape)[top_mask]
     section[water_mask] = block_ids["water"]
-    if section_y == 0:\n        section[:, 0, :] = block_ids["bedrock"]
+    if section_y == 0:
+        section[:, 0, :] = block_ids["bedrock"]
     return section
 
 
