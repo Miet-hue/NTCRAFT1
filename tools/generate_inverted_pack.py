@@ -82,7 +82,8 @@ def generate_pack(root=ROOT):
 
     texture_data = {}
     for block_id, _, _, _, _ in SPECS:
-        texture_data[block_id] = {"textures": "textures/blocks/" + block_id}
+        if block_id != "cinza_grama":
+            texture_data[block_id] = {"textures": "textures/blocks/" + block_id}
     texture_data["cinza_grama_topo"] = {"textures": "textures/blocks/cinza_grama_topo"}
     texture_data["cinza_grama_lateral"] = {"textures": "textures/blocks/cinza_grama_lateral"}
 
