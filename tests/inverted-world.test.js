@@ -49,6 +49,8 @@ test("Resource Pack define névoa escura para ar, clima e água", async () => {
 
 test("entrada e saída aplicam e removem a névoa pelo identificador próprio", async () => {
   const source = await readFile(resolve("BP/scripts/dimensions/inverted-world.js"), "utf8");
-  assert.match(source, /fog @s push ilha:nevoa_invertida ilha_invertido/);
-  assert.match(source, /fog @s remove ilha_invertido/);
+  assert.match(source, /const FOG_ID = "ilha:nevoa_invertida"/);
+  assert.match(source, /const FOG_TAG = "ilha_invertido"/);
+  assert.match(source, /fog @s push \\u0024\\{FOG_ID\\} \\u0024\\{FOG_TAG\\}/);
+  assert.match(source, /fog @s remove \\u0024\\{FOG_TAG\\}/);
 });
