@@ -2,32 +2,42 @@
 
 ## Decisão
 
-A entrega principal é um mundo Minecraft Bedrock (.mcworld) já associado ao Behavior Pack e ao Resource Pack. O .mcaddon permanece como distribuição complementar dos pacotes.
+A entrega principal é um mundo Minecraft Bedrock (.mcworld) com Behavior Pack e Resource Pack ativados. O .mcaddon permanece como distribuição complementar.
 
-## Por que não gerar LevelDB artificialmente
+## Geração real do terreno
 
-Um mundo Bedrock salvo contém level.dat e banco LevelDB em db/. Criar um ZIP com nomes de arquivos plausíveis não cria um mundo válido. O pipeline só aceita uma pasta de mundo realmente exportada pelo Bedrock e falha explicitamente se esses componentes não existirem.
+O mapa de 2.048 × 2.048 blocos é definido por `world/ilha-viva-world.json` e calculado por `tools/generate_terrain.py`, que produz um heightfield intermediário IVTRN001. Esse arquivo, sozinho, não é um mundo Minecraft.
 
-## Contrato de montagem
+`tools/build_world.py` recebe um mundo Bedrock real (.mcworld ou diretório exportado), abre o LevelDB usando Amulet Core e grava blocos em chunks reais. A geração é limitada às colunas de terra e às faixas costeiras dentro do contrato 2.048 × 2.048; o oceano externo do mundo-base é preservado. Depois, BP/RP são copiados para o save e os manifestos de ativação são escritos.
 
-world/ilha-viva-world.json é a especificação declarativa da ilha de 2.048 × 2.048 blocos e reserva a posição relativa das três vilas e das zonas de exploração.
+## Dependências e compatibilidade
 
-tools/build_world.py:
-1. recebe uma pasta de mundo Bedrock exportado;
-2. verifica level.dat e db/;
-3. copia BP e RP para dentro do mundo;
-4. grava world_behavior_packs.json e world_resource_packs.json com UUIDs e versões lidos dos manifestos;
-5. gera dist/IlhaViva.mcworld;
-6. verifica os arquivos obrigatórios e a integridade ZIP.
+- Amulet Core é a biblioteca de leitura/escrita de saves usada pelo montador.
+- O workflow usa uma base Bedrock estável 26.50 publicada sob licença MIT, baixada apenas durante a execução; os créditos estão em `assets/world-base/THIRD-PARTY-NOTICES.md`.
+- O mundo oceânico originalmente enviado pelo usuário continua preservado na Biblioteca, mas não é redistribuído no repositório.
+- Não usar mundos Beta/Preview como entrada do Amulet; validar sempre o resultado no Minecraft Android.
 
-O empacotador não declara que o mundo está jogável só porque o ZIP foi criado. A validade do banco, a geração do terreno e o carregamento no cliente Minecraft Android continuam sendo validações distintas.
+## Pipeline
 
-## Construção do mapa
+1. Baixar e validar o .mcworld-base (level.dat, db/CURRENT e ZIP).
+2. Gerar o heightfield determinístico de 2.048 × 2.048.
+3. Abrir o save com Amulet Core e gravar o relevo como blocos Bedrock em chunks.
+4. Integrar BP e RP e gravar `world_behavior_packs.json` e `world_resource_packs.json`.
+5. Gerar `dist/IlhaViva.mcworld` e verificar os arquivos obrigatórios e a integridade ZIP.
+6. Publicar o .mcworld e o .mcaddon como artifacts separados.
 
-As coordenadas no JSON são reservas de layout, não terreno já construído. A geração real do mapa precisa escrever chunks em um mundo Bedrock válido por uma ferramenta compatível ou por edição no próprio Bedrock. A dimensão alternativa e o comportamento de entidades também dependem da compatibilidade da versão instalada.
+A criação do ZIP e a leitura/escrita do LevelDB pelo Amulet não substituem o teste visual e funcional no Minecraft Android. O pipeline não declara jogabilidade confirmada sem esse teste.
 
-## Uso
+## Limites desta etapa
 
-    python3 tools/build_world.py --source-world /caminho/para/mundo-bedrock --output dist/IlhaViva.mcworld
+- O terreno é materializado em chunks; o detalhamento de árvores, recursos, cavernas e construções das três vilas continua em etapas de conteúdo próprias.
+- As coordenadas das vilas em `world/ilha-viva-world.json` são reservas de implantação. A geração de suas estruturas ainda precisa ser materializada e validada.
+- A dimensão Mundo Invertido, fauna e sistemas de gameplay dependem de validação no cliente Bedrock da versão estável usada no Android.
 
-Não use uma pasta vazia nem arquivos fictícios como mundo-base.
+## Uso local
+
+```bash
+python -m pip install -r requirements-world.txt
+python tools/generate_terrain.py --output dist/ilha-viva.ivterrain
+python tools/build_world.py --source-world /caminho/para/mundo.mcworld --terrain-file dist/ilha-viva.ivterrain --output dist/IlhaViva.mcworld
+```

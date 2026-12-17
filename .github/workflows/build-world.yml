@@ -1,0 +1,94 @@
+name: Construir mundo Ilha Viva
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_world_url:
+        description: "URL do mundo oceânico Bedrock estável (base MIT do CurseForge)"
+        required: true
+        type: string
+        default: "https://www.curseforge.com/minecraft-bedrock/maps/water-only-world/files/9043287/download"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ilha-viva-world-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements-world.txt
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar editor de chunks Bedrock
+        run: python -m pip install -r requirements-world.txt
+
+      - name: Testes do projeto
+        run: |
+          npm test
+          python -m unittest discover -s tests -p 'test_*.py' -v
+          npm run validate
+
+      - name: Baixar mundo oceânico estável com licença MIT
+        env:
+          BASE_WORLD_URL: ${{ inputs.base_world_url }}
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --user-agent "Mozilla/5.0 IlhaVivaWorldBuilder/1.0" \
+            "$BASE_WORLD_URL" --output "$RUNNER_TEMP/ocean-base.mcworld"
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          path = Path(__import__("os").environ["RUNNER_TEMP"]) / "ocean-base.mcworld"
+          with ZipFile(path) as archive:
+              names = set(archive.namelist())
+              assert "level.dat" in names, "level.dat ausente no mundo-base"
+              assert "db/CURRENT" in names, "db/CURRENT ausente no mundo-base"
+              assert archive.testzip() is None, "ZIP do mundo-base corrompido"
+          print(f"Mundo-base recebido e ZIP íntegro: {path.stat().st_size} bytes")
+          PY
+
+      - name: Gerar heightfield 2048×2048
+        run: python tools/generate_terrain.py --output "$RUNNER_TEMP/ilha-viva.ivterrain" --preview "$RUNNER_TEMP/ilha-viva-heightmap.pgm"
+
+      - name: Gravar terreno em chunks Bedrock e montar .mcworld
+        run: |
+          python tools/build_world.py \
+            --source-world "$RUNNER_TEMP/ocean-base.mcworld" \
+            --terrain-file "$RUNNER_TEMP/ilha-viva.ivterrain" \
+            --output dist/IlhaViva.mcworld
+
+      - name: Empacotar Add-On complementar
+        run: python tools/package_addon.py
+
+      - name: Publicar mundo completo
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ilha-Viva-mcworld
+          path: dist/IlhaViva.mcworld
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publicar Add-On complementar
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ilha-Viva-mcaddon
+          path: dist/IlhaViva.mcaddon
+          if-no-files-found: error
+          retention-days: 30
