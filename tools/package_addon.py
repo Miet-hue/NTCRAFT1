@@ -7,6 +7,7 @@ DIST.mkdir(exist_ok=True)
 
 
 def pack_folder(folder_name: str, output: Path) -> None:
+    """Create one installable Bedrock .mcpack from a pack directory."""
     source = ROOT / folder_name
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         for path in sorted(source.rglob("*")):
@@ -14,33 +15,35 @@ def pack_folder(folder_name: str, output: Path) -> None:
                 archive.write(path, path.relative_to(source).as_posix())
 
 
-def add_pack_contents(archive: ZipFile, folder_name: str) -> None:
-    """Add a Bedrock pack as a top-level directory inside the .mcaddon."""
-    source = ROOT / folder_name
-    for path in sorted(source.rglob("*")):
-        if path.is_file():
-            archive.write(path, (Path(folder_name) / path.relative_to(source)).as_posix())
-
-
 bp_pack = DIST / "IlhaViva_BP.mcpack"
 rp_pack = DIST / "IlhaViva_RP.mcpack"
 addon = DIST / "IlhaViva.mcaddon"
 
-# Keep standalone .mcpack files for manual installation/troubleshooting.
+# Build standalone packs first. Each .mcpack contains its manifest at archive root.
 pack_folder("BP", bp_pack)
 pack_folder("RP", rp_pack)
 
-# A .mcaddon is a ZIP containing pack directories, not nested .mcpack ZIPs.
+# Microsoft documents .mcaddon as a ZIP containing .mcpack or .mcworld files.
 with ZipFile(addon, "w", ZIP_DEFLATED) as archive:
-    add_pack_contents(archive, "BP")
-    add_pack_contents(archive, "RP")
+    archive.write(bp_pack, bp_pack.name)
+    archive.write(rp_pack, rp_pack.name)
+
+# Validate both standalone packs and the composite before publishing.
+for pack_path in (bp_pack, rp_pack):
+    with ZipFile(pack_path, "r") as pack:
+        if "manifest.json" not in pack.namelist():
+            raise SystemExit(f"{pack_path.name} sem manifest.json na raiz")
+        if pack.testzip() is not None:
+            raise SystemExit(f"{pack_path.name} contém dados ZIP corrompidos")
 
 with ZipFile(addon, "r") as archive:
     names = set(archive.namelist())
-    required = {"BP/manifest.json", "RP/manifest.json"}
+    required = {bp_pack.name, rp_pack.name}
     if not required.issubset(names):
-        raise SystemExit(f".mcaddon sem manifests na raiz dos pacotes: {sorted(names)}")
-    if any(name.endswith(".mcpack") for name in names):
-        raise SystemExit(".mcaddon inválido: não deve conter .mcpack aninhado")
+        raise SystemExit(f".mcaddon sem os dois .mcpack: {sorted(names)}")
+    if any(name.endswith("manifest.json") for name in names):
+        raise SystemExit(".mcaddon deve conter os .mcpack, não pastas de pacote soltas")
+    if archive.testzip() is not None:
+        raise SystemExit(".mcaddon contém dados ZIP corrompidos")
 
 print(f"Pacotes criados e verificados: {bp_pack.name}, {rp_pack.name}, {addon.name}")
