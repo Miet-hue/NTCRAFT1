@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "name": "Ilha Viva",
+  "description": "Mundo de sobrevivência e exploração com três vilas e uma dimensão alternativa.",
+  "target": {
+    "platform": "Minecraft Bedrock",
+    "delivery": "mcworld",
+    "width_blocks": 2048,
+    "length_blocks": 2048,
+    "origin": { "x": 0, "z": 0 },
+    "sea_level": 63
+  },
+  "regions": [
+    { "id": "fishing_coast", "name": "Vila Pesqueira", "center": { "x": -650, "z": 350 }, "radius_blocks": 190, "terrain": "coastal", "features": ["harbor", "docks", "boats", "fish_market", "residential_houses"] },
+    { "id": "mining_village", "name": "Vila Mineiradora", "center": { "x": 500, "z": 250 }, "radius_blocks": 180, "terrain": "hills", "features": ["mine_entrances", "ore_depot", "market", "residential_houses"] },
+    { "id": "mountain_village", "name": "Vila Montanhosa", "center": { "x": -250, "z": -620 }, "radius_blocks": 210, "terrain": "mountain", "features": ["mountain_mines", "inverted_world_gate", "lookout", "residential_houses"] }
+  ],
+  "exploration_zones": [
+    { "id": "central_wilderness", "name": "Mata Central", "center": { "x": 0, "z": 0 }, "radius_blocks": 330 },
+    { "id": "inverted_world", "name": "Mundo Invertido", "access": "mountain_village.mines", "generation": "custom_dimension_or_supported_alternative" }
+  ],
+  "implementation_notes": [
+    "Coordinates are a layout contract, not proof that terrain or structures have been generated.",
+    "Build the saved Bedrock world from a real world database; do not synthesize level.dat or LevelDB files.",
+    "Keep the three village footprints separated and reserve travel corridors between them.",
+    "The inverted dimension remains gated behind an Android-version compatibility check."
+  ]
+}

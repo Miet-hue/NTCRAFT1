@@ -1,47 +1,42 @@
-# Ilha Viva — Add-On para Minecraft Bedrock
+# Ilha Viva — Mundo personalizado para Minecraft Bedrock
 
-Projeto independente para Minecraft Bedrock no Android. O objetivo é criar um mundo personalizado com uma ilha grande de relevo híbrido (natural + estilizado), três vilas, criaturas pacíficas, veículos e uma dimensão invertida.
+Projeto para Minecraft Bedrock Android. A entrega principal será um mundo completo (.mcworld) com Behavior Pack e Resource Pack integrados. O .mcaddon será complementar para distribuição e atualização dos pacotes.
 
-## Estado atual
+## Estado real
 
-**Etapa 0 — Fundação técnica e protótipo de terreno.**
+O repositório contém a fundação dos pacotes e um protótipo experimental de terreno 128 × 128. **Ainda não contém a ilha final, as três vilas construídas, os modelos visuais nem um mundo Bedrock salvo pronto para jogar.**
 
-- Behavior Pack e Resource Pack separados.
-- Script API estável declarada no manifesto.
-- Gerador de protótipo de ilha 128 × 128 blocos, executado sob comando em um mundo de teste.
-- Testes automatizados das funções de relevo e validação dos manifestos.
-- Empacotamento automático em `.mcaddon` pelo GitHub Actions.
+O layout aprovado da ilha de 2.048 × 2.048 blocos está em world/ilha-viva-world.json. Ele reserva as áreas das vilas pesqueira, mineiradora e montanhosa e as zonas de exploração. Coordenadas planejadas não significam que o terreno já foi gerado.
 
-> A ilha final planejada continua sendo grande (aproximadamente 2.048 × 2.048 blocos). O gerador 128 × 128 é somente um protótipo técnico para validar o perfil do terreno e o desempenho no Android. Não representa ainda o mapa final.
+## Arquitetura do mundo
 
-## Como testar no Minecraft
+- BP/: scripts e comportamento.
+- RP/: recursos visuais, modelos, texturas e animações.
+- world/: especificação declarativa do mapa e das regiões.
+- tools/build_world.py: integra BP/RP a uma pasta de mundo Bedrock exportada e cria um .mcworld.
+- tools/package_addon.py: cria o .mcaddon complementar.
+- docs/ARQUITETURA-MUNDO.md: detalhes e limites do empacotamento.
 
-1. Baixe o artefato `Ilha-Viva-mcaddon` na execução concluída do workflow.
-2. Abra o arquivo `.mcaddon` no Android e importe os dois pacotes.
-3. Crie um **mundo novo de teste**, preferencialmente plano, com cheats ativados.
-4. Ative o Behavior Pack e o Resource Pack.
-5. Entre no mundo e execute:
-   `/scriptevent ilha:gerar`
+O montador de .mcworld exige um mundo Bedrock real contendo level.dat e db/. Ele não fabrica banco LevelDB nem finge que um ZIP é um mundo válido.
 
-O comando constrói uma ilha de demonstração ao redor da posição do jogador. **Ele substitui blocos em uma área de 128 × 128, entre Y=55 e Y=90.** Use somente em um mundo descartável de teste.
+## Montar um .mcworld
 
-## Estrutura
+Com uma pasta de mundo Bedrock previamente exportada:
 
-- `BP/`: lógica e Script API.
-- `RP/`: recursos visuais, modelos, texturas e animações.
-- `docs/`: decisões técnicas e especificação do mundo.
-- `tests/`: testes automatizados.
-- `tools/`: validação e empacotamento.
+    python3 tools/build_world.py --source-world /caminho/para/mundo-bedrock --output dist/IlhaViva.mcworld
 
-## Direção de arte e mundo
+O script instala os dois pacotes no mundo, cria os manifestos de ativação e verifica a estrutura ZIP. Isso ainda não substitui a validação de abertura e jogabilidade no Minecraft Android.
 
-- Ilha grande e arredondada, cercada por oceano.
-- Relevo híbrido: geografia orgânica com silhuetas e pontos de interesse estilizados.
-- Costa e vila pesqueira; região central e vila mineiradora; montanhas e vila montanhosa.
-- Clima regional, aldeões com roupas por vila e animais alienígenas pacíficos.
-- Barcos, carros e planadores.
-- Dimensão invertida escura, com áreas seguras, minérios próprios e um chefe que tenta copiar a skin do jogador mais próximo.
+## Testes locais
 
-## Desenvolvimento
+    npm test
+    npm run validate
+    python3 tools/package_addon.py
 
-A versão da Script API é fixada no manifesto em uma versão estável. A compatibilidade com a versão exata instalada pela Play Store deverá ser confirmada importando e executando o pacote no dispositivo Android; a compilação automatizada não substitui esse teste real.
+## Próximas etapas de conteúdo
+
+1. Produzir o terreno real da ilha conforme o layout aprovado.
+2. Construir as três vilas e conectar seus caminhos e pontos de interesse.
+3. Implementar sistemas de sobrevivência, economia, criaturas e veículos.
+4. Construir o Mundo Invertido e o chefe O Reflexo.
+5. Validar importação, jogabilidade, estabilidade e desempenho no Android.
