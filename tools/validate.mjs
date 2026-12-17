@@ -30,7 +30,7 @@ try {
   }
 } catch (error) { errors.push("JSON da névoa inválido: " + String(error)); }
 
-const ids = ["cinza_pedra","cinza_terra","cinza_grama","cinza_areia","cinza_madeira","cinza_deepslate","cinza_tuff","cinza_basalt","cinza_cascalho","cinza_tijolos_deepslate"];
+const ids = ["cinza_pedra","cinza_terra","cinza_grama","cinza_areia","cinza_madeira","cinza_deepslate","cinza_tuff","cinza_basalt","cinza_cascalho","cinza_tijolos_deepslate","cinza_tronco","cinza_pedregulho","cinza_tijolos_pedra","cinza_pedra_musgosa","cinza_folhas","cinza_argila","cinza_neve"];
 try {
   const atlas = JSON.parse(await readFile("RP/textures/terrain_texture.json", "utf8"));
   const blockFiles = new Set(await readdir("BP/blocks"));
@@ -47,4 +47,4 @@ try {
 } catch (error) { errors.push("Configuração dos blocos cinzentos inválida: " + String(error)); }
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas e blocos cinzentos estão consistentes.");
+console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas e 17 blocos cinzentos estão consistentes.");

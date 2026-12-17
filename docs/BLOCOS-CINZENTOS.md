@@ -1,11 +1,12 @@
-# Blocos cinzentos do Mundo Invertido
+# Paleta expandida do Mundo Invertido
 
-O pacote agora gera dez blocos personalizados monocromáticos: pedra, terra, grama, areia, madeira, deepslate, tufo, basalto, cascalho e tijolos de deepslate.
+A paleta passa a conter 17 blocos personalizados em tons de cinza: pedra, terra, grama, areia, tábuas, deepslate, tufo, basalto, cascalho, tijolos de deepslate, tronco, pedregulho, tijolos de pedra, pedra musgosa, folhas, argila e neve.
 
-- As texturas PNG 16×16 são geradas deterministicamente por `tools/generate_inverted_pack.py`, usando somente a biblioteca padrão do Python.
-- A grama possui faces superior, laterais e inferior próprias.
-- As definições são geradas em `BP/blocks/`; o atlas e as texturas são gerados em `RP/textures/`.
-- O construtor da caverna usa as variantes cinzentas no piso, subsolo, paredes e teto. Os cristais de ametista permanecem como contraste.
-- O workflow gera os arquivos antes da validação e do empacotamento.
+- Texturas PNG 16×16 são geradas deterministicamente por `tools/generate_inverted_pack.py`, sem dependências externas.
+- Grama e tronco possuem materiais direcionais para diferenciar topo, base e laterais.
+- A caverna usa pedregulho, tijolos de pedra e pedra musgosa nas paredes e piso.
+- Foram adicionadas três árvores pálidas de troncos cinzentos e copas cinzentas, fora do centro de chegada.
+- Ametistas permanecem como contraste visual.
+- O workflow gera as definições e texturas antes da validação e do empacotamento.
 
-O marcador da caverna foi atualizado para que mundos que já tenham a primeira sala construída possam reconstruí-la com os novos blocos na próxima entrada. Isso ainda exige teste visual e funcional no Minecraft Bedrock Android.
+O marcador de construção foi atualizado para reconstruir a sala em mundos que já possuíam a versão anterior. A aparência e a estabilidade ainda precisam ser confirmadas no Minecraft Bedrock Android.

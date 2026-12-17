@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the grayscale custom blocks and PNG textures for Ilha Viva."""
+"""Build grayscale custom blocks and PNG textures for Ilha Viva's inverted world."""
 from pathlib import Path
 import json
 import random
@@ -18,11 +18,19 @@ SPECS = [
     ("cinza_basalt", "basalt", "Basalto cinzento", "Ashen Basalt", (48, 99, "basalt")),
     ("cinza_cascalho", "gravel", "Cascalho cinzento", "Ashen Gravel", (82, 145, "gravel")),
     ("cinza_tijolos_deepslate", "bricks", "Tijolos de ardósia cinzentos", "Ashen Deepslate Bricks", (48, 91, "bricks")),
+    ("cinza_tronco", "log", "Tronco cinzento", "Ashen Log", (78, 137, "log")),
+    ("cinza_pedregulho", "cobble", "Pedregulho cinzento", "Ashen Cobblestone", (70, 132, "cobble")),
+    ("cinza_tijolos_pedra", "stone_bricks", "Tijolos de pedra cinzentos", "Ashen Stone Bricks", (91, 143, "bricks")),
+    ("cinza_pedra_musgosa", "mossy", "Pedra musgosa cinzenta", "Ashen Mossy Stone", (76, 127, "mossy")),
+    ("cinza_folhas", "leaves", "Folhas cinzentas", "Ashen Leaves", (65, 119, "leaves")),
+    ("cinza_argila", "clay", "Argila cinzenta", "Ashen Clay", (103, 151, "clay")),
+    ("cinza_neve", "snow", "Neve cinzenta", "Ashen Snow", (153, 193, "snow")),
 ]
 PALETTES = {spec[0]: spec[4] for spec in SPECS}
 PALETTES.update({
     "cinza_grama_topo": (91, 132, "moss"),
     "cinza_grama_lateral": (72, 119, "grass_side"),
+    "cinza_tronco_topo": (101, 151, "log_top"),
 })
 
 def chunk(kind, data):
@@ -40,11 +48,22 @@ def pixels(name, low, high, pattern):
             elif pattern == "wood":
                 if y in (3, 4, 11, 12): value = min(185, value + 13)
                 if x in (2, 13): value = max(25, value - 12)
+            elif pattern == "log":
+                if x in (2, 3, 12, 13): value = max(24, value - 20)
+                if x in (7, 8): value = min(185, value + 9)
+            elif pattern == "log_top":
+                if (x - 7.5) ** 2 + (y - 7.5) ** 2 > 45: value = max(24, value - 18)
+                elif (x + y) % 5 == 0: value = min(185, value + 12)
             elif pattern == "grass_side":
                 if y < 3: value = min(180, value + 23)
                 elif y == 3 and x % 3 == 0: value = min(180, value + 12)
             elif pattern == "moss" and (x * 3 + y * 5) % 11 == 0:
                 value = min(180, value + 15)
+            elif pattern == "mossy":
+                if (x * 7 + y * 3) % 9 < 3: value = min(180, value + 20)
+                if (x + y) % 13 == 0: value = max(22, value - 22)
+            elif pattern == "cobble":
+                if x in (0, 7, 8, 15) or y in (0, 7, 8, 15): value = max(25, value - 18)
             elif pattern == "gravel" and rng.random() < 0.18:
                 value = max(20, value - 22)
             elif pattern == "sand" and rng.random() < 0.12:
@@ -57,6 +76,13 @@ def pixels(name, low, high, pattern):
                 value = max(20, value - 18)
             elif pattern == "stone" and (x + 2 * y) % 17 == 0:
                 value = max(20, value - 20)
+            elif pattern == "leaves":
+                if (x * 5 + y * 7) % 6 < 2: value = max(22, value - 24)
+                elif (x * 3 + y * 2) % 7 == 0: value = min(185, value + 19)
+            elif pattern == "clay" and (x * 2 + y * 3) % 19 == 0:
+                value = max(35, value - 12)
+            elif pattern == "snow" and (x + y) % 8 == 0:
+                value = min(215, value + 10)
             result.append((value, value, value, 255))
     return result
 
@@ -84,10 +110,10 @@ def generate_pack(root=ROOT):
     for block_id, _, _, _, _ in SPECS:
         if block_id != "cinza_grama":
             texture_data[block_id] = {"textures": "textures/blocks/" + block_id}
-    texture_data["cinza_grama_topo"] = {"textures": "textures/blocks/cinza_grama_topo"}
-    texture_data["cinza_grama_lateral"] = {"textures": "textures/blocks/cinza_grama_lateral"}
+    for name in ("cinza_grama_topo", "cinza_grama_lateral", "cinza_tronco_topo"):
+        texture_data[name] = {"textures": "textures/blocks/" + name}
 
-    for block_id, texture, _, _, _ in SPECS:
+    for block_id, _, _, _, _ in SPECS:
         if block_id == "cinza_grama":
             materials = {
                 "up": {"texture": "cinza_grama_topo", "render_method": "opaque"},
@@ -96,6 +122,15 @@ def generate_pack(root=ROOT):
                 "south": {"texture": "cinza_grama_lateral", "render_method": "opaque"},
                 "east": {"texture": "cinza_grama_lateral", "render_method": "opaque"},
                 "west": {"texture": "cinza_grama_lateral", "render_method": "opaque"},
+            }
+        elif block_id == "cinza_tronco":
+            materials = {
+                "up": {"texture": "cinza_tronco_topo", "render_method": "opaque"},
+                "down": {"texture": "cinza_tronco_topo", "render_method": "opaque"},
+                "north": {"texture": "cinza_tronco", "render_method": "opaque"},
+                "south": {"texture": "cinza_tronco", "render_method": "opaque"},
+                "east": {"texture": "cinza_tronco", "render_method": "opaque"},
+                "west": {"texture": "cinza_tronco", "render_method": "opaque"},
             }
         else:
             materials = {"*": {"texture": block_id, "render_method": "opaque"}}
@@ -120,9 +155,7 @@ def generate_pack(root=ROOT):
         "num_mip_levels": 4,
         "texture_data": texture_data,
     }
-    atlas_path = root / "RP" / "textures" / "terrain_texture.json"
-    atlas_path.parent.mkdir(parents=True, exist_ok=True)
-    atlas_path.write_text(json.dumps(atlas, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (root / "RP" / "textures" / "terrain_texture.json").write_text(json.dumps(atlas, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (texts_dir / "languages.json").write_text(json.dumps(["en_US", "pt_BR"], indent=2) + "\n", encoding="utf-8")
     (texts_dir / "pt_BR.lang").write_text(
         "".join(f"tile.ilha:{block_id}.name={pt}\n" for block_id, _, pt, _, _ in SPECS), encoding="utf-8")
