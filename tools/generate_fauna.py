@@ -199,3 +199,5 @@ def generate(root=ROOT):
 if __name__=="__main__":
     files,animals=generate()
     print(f"Fauna gerada: {animals} espécies, {files} arquivos JSON e 3 texturas PNG.")
+    from generate_vertex_creatures import generate as generate_vertex_creatures
+    print("Criaturas da Dimensão Vértice geradas:", generate_vertex_creatures())
