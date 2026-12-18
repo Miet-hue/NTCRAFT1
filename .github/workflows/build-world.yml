@@ -2,7 +2,7 @@ name: Construir mundo Ilha Viva
 
 on:
   push:
-    branches: [feature/ilha-viva-world-foundation]
+    branches: [feature/ilha-viva-alien-mounts]
   workflow_dispatch:
     inputs:
       base_world_url:
@@ -43,6 +43,9 @@ jobs:
       - name: Instalar editor de chunks Bedrock
         run: python -m pip install -r requirements-world.txt
 
+      - name: Instalar FFmpeg para os sons originais dos cavalos
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       - name: Gerar blocos e texturas cinzentas do Mundo Invertido
         run: python tools/generate_inverted_pack.py
 
@@ -64,11 +67,23 @@ jobs:
       - name: Gerar itens, drops, receitas e modelos de mão
         run: python tools/generate_dimension_items.py
 
+      - name: Gerar cavalos alienígenas montáveis
+        run: python tools/generate_alien_horses.py
+
+      - name: Gerar spawn natural dos cavalos alienígenas
+        run: python tools/generate_alien_horse_spawns.py
+
+      - name: Gerar sons exclusivos e partículas luminosas dos cavalos
+        run: python tools/generate_alien_horse_effects.py
+
+      - name: Validar efeitos dos cavalos
+        run: python tools/validate_alien_horse_effects.py
+
       - name: Versionar assets finais gerados
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add BP/entities BP/spawn_rules BP/blocks BP/items BP/recipes BP/loot_tables RP/entity RP/models RP/animations RP/animation_controllers RP/attachables RP/textures RP/render_controllers RP/texts
+          git add BP RP
           if ! git diff --cached --quiet; then
             git commit -m "Versiona modelos, entidades e texturas gerados"
             git push
