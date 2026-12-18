@@ -26,6 +26,111 @@ from tools.village_structures import plan_village_blocks
 DIMENSION = "minecraft:overworld"
 
 
+def _read_nbt_string(data: bytes, offset: int) -> tuple[str, int, int]:
+    if offset + 2 > len(data):
+        raise ValueError("NBT truncado ao ler tamanho de string.")
+    length = struct.unpack_from("<H", data, offset)[0]
+    start, end = offset + 2, offset + 2 + length
+    if end > len(data):
+        raise ValueError("NBT truncado ao ler string.")
+    return data[start:end].decode("utf-8"), offset, end
+
+
+def _skip_nbt_payload(data: bytes, offset: int, tag_type: int) -> int:
+    fixed = {1: 1, 2: 2, 3: 4, 4: 8, 5: 4, 6: 8}
+    if tag_type in fixed:
+        end = offset + fixed[tag_type]
+    elif tag_type == 7:
+        length = struct.unpack_from("<i", data, offset)[0]
+        end = offset + 4 + length
+    elif tag_type == 8:
+        _, _, end = _read_nbt_string(data, offset)
+    elif tag_type == 9:
+        element_type = data[offset]
+        length = struct.unpack_from("<i", data, offset + 1)[0]
+        end = offset + 5
+        for _ in range(length):
+            end = _skip_nbt_payload(data, end, element_type)
+    elif tag_type == 10:
+        end = offset
+        while True:
+            child_type = data[end]
+            end += 1
+            if child_type == 0:
+                break
+            _, _, name_end = _read_nbt_string(data, end)
+            end = _skip_nbt_payload(data, name_end, child_type)
+    elif tag_type == 11:
+        length = struct.unpack_from("<i", data, offset)[0]
+        end = offset + 4 + length * 4
+    elif tag_type == 12:
+        length = struct.unpack_from("<i", data, offset)[0]
+        end = offset + 4 + length * 8
+    else:
+        raise ValueError(f"Tipo NBT desconhecido: {tag_type}")
+    if end > len(data) or end < offset:
+        raise ValueError("Payload NBT inválido ou truncado.")
+    return end
+
+
+def normalize_bedrock_level_dat(world_dir: Path) -> None:
+    """Write a valid Ilha Viva name and safe spawn into Bedrock's little-endian level.dat."""
+    path = world_dir / "level.dat"
+    raw = path.read_bytes()
+    if len(raw) < 11:
+        raise SystemExit("level.dat inválido: cabeçalho Bedrock ausente.")
+    version, payload_length = struct.unpack_from("<II", raw, 0)
+    if version < 1 or payload_length != len(raw) - 8:
+        raise SystemExit("level.dat inválido: tamanho do NBT não corresponde ao cabeçalho Bedrock.")
+
+    data = raw[8:]
+    if data[0] != 10:
+        raise SystemExit("level.dat inválido: raiz NBT não é TAG_Compound.")
+    root_name, _, pos = _read_nbt_string(data, 1)
+    if root_name:
+        raise SystemExit("level.dat inválido: nome inesperado no compound raiz.")
+
+    fields = {}
+    while pos < len(data):
+        tag_type = data[pos]
+        pos += 1
+        if tag_type == 0:
+            break
+        name, name_offset, value_offset = _read_nbt_string(data, pos)
+        pos = value_offset
+        payload_offset = pos
+        if tag_type == 8:
+            value, length_offset, value_end = _read_nbt_string(data, pos)
+            fields[name] = (tag_type, length_offset, value_end, value)
+            pos = value_end
+        else:
+            end = _skip_nbt_payload(data, pos, tag_type)
+            fields[name] = (tag_type, payload_offset, end, None)
+            pos = end
+
+    required = {"LevelName": 8, "SpawnX": 3, "SpawnY": 3, "SpawnZ": 3}
+    for name, expected_type in required.items():
+        if name not in fields or fields[name][0] != expected_type:
+            raise SystemExit(f"level.dat inválido: campo {name} ausente ou com tipo incorreto.")
+
+    # Replace from the end backwards so changing the LevelName string length
+    # cannot invalidate the offsets of the spawn integer fields.
+    patches = []
+    _, name_length_offset, name_end, _ = fields["LevelName"]
+    new_name = b"Ilha Viva"
+    patches.append((name_length_offset, name_end, struct.pack("<H", len(new_name)) + new_name))
+    for key, value in (("SpawnX", -650), ("SpawnY", 69), ("SpawnZ", 350)):
+        _, start, end, _ = fields[key]
+        patches.append((start, end, struct.pack("<i", value)))
+
+    patched = bytearray(raw)
+    for start, end, replacement in sorted(patches, key=lambda item: item[0], reverse=True):
+        absolute_start, absolute_end = start + 8, end + 8
+        patched[absolute_start:absolute_end] = replacement
+    struct.pack_into("<I", patched, 4, len(patched) - 8)
+    path.write_bytes(patched)
+
+
 def validate_world_dir(world_dir: Path) -> None:
     if not (world_dir / "level.dat").is_file():
         raise SystemExit("Mundo-base inválido: level.dat não encontrado.")
@@ -476,6 +581,8 @@ def package_world(world_dir: Path, output: Path) -> None:
 
     install_pack(ROOT / "BP", world_dir / "behavior_packs" / "IlhaViva_BP")
     install_pack(ROOT / "RP", world_dir / "resource_packs" / "IlhaViva_RP")
+
+    normalize_bedrock_level_dat(world_dir)
 
     # A world-template manifest inherited from the source .mcworld makes the
     # exported archive ambiguous to Bedrock's content importer. A normal

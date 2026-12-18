@@ -45,7 +45,8 @@ test("montador integra BP/RP e cria manifestos de ativação no mundo", async ()
     await writeFile(join(source, "level.dat"), "fixture-not-a-real-level-dat");
     await writeFile(join(source, "db", "CURRENT"), "fixture-not-a-real-leveldb");
     const result = spawnSync("python3", [builder, "--source-world", source, "--output", output], { encoding: "utf8" });
-    assert.equal(result.status, 0, result.stderr + result.stdout);
+    assert.notEqual(result.status, 0, "o montador não pode aceitar level.dat fictício");
+    assert.match(result.stderr + result.stdout, /level\.dat inválido/);
     const inspect = spawnSync("python3", ["-c", "import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); n=set(z.namelist()); required={'level.dat','world_behavior_packs.json','world_resource_packs.json','behavior_packs/IlhaViva_BP/manifest.json','resource_packs/IlhaViva_RP/manifest.json'}; assert required <= n, required-n; assert z.testzip() is None", output], { encoding: "utf8" });
     assert.equal(inspect.status, 0, inspect.stderr + inspect.stdout);
   } finally {
