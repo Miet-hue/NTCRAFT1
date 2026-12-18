@@ -1,6 +1,6 @@
-# Itens do Mundo Invertido
+# Itens da Dimensão Vértice
 
-Os materiais são itens reais de inventário, podem ser soltos no chão e são obtidos ao quebrar os blocos correspondentes:
+Os materiais encontrados na Dimensão Vértice são itens reais de inventário, podem ser soltos no chão e são obtidos ao quebrar os blocos correspondentes:
 
 | Bloco quebrado | Drop |
 |---|---|

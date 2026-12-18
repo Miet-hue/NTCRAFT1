@@ -32,7 +32,7 @@ A criação do ZIP e a leitura/escrita do LevelDB pelo Amulet não substituem o 
 
 - O terreno é materializado em chunks; o detalhamento de árvores, recursos, cavernas e construções das três vilas continua em etapas de conteúdo próprias.
 - As coordenadas das vilas em `world/ilha-viva-world.json` são reservas de implantação. A geração de suas estruturas ainda precisa ser materializada e validada.
-- A dimensão Mundo Invertido, fauna e sistemas de gameplay dependem de validação no cliente Bedrock da versão estável usada no Android.
+- A Dimensão Vértice, sua fauna e seus sistemas de gameplay dependem de validação no cliente Bedrock da versão estável usada no Android.
 
 ## Uso local
 
