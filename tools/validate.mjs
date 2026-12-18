@@ -6,6 +6,7 @@ const errors = [];
 const uuids = [bp.header.uuid, ...bp.modules.map(m => m.uuid), rp.header.uuid, ...rp.modules.map(m => m.uuid)];
 if (new Set(uuids).size !== uuids.length) errors.push("UUID duplicado entre os pacotes.");
 if (bp.format_version !== 2 || rp.format_version !== 2) errors.push("Manifesto deve usar format_version 2.");
+if (!bp.modules.some(m => m.type === "data")) errors.push("Behavior Pack sem módulo data para entidades, blocos e itens.");
 if (!bp.modules.some(m => m.type === "script" && m.entry === "scripts/main.js")) errors.push("Behavior Pack sem entrypoint esperado.");
 if (!bp.dependencies.some(d => d.module_name === "@minecraft/server")) errors.push("Dependência @minecraft/server ausente.");
 if (!bp.dependencies.some(d => d.uuid === rp.header.uuid)) errors.push("Behavior Pack não declara dependência do Resource Pack.");
