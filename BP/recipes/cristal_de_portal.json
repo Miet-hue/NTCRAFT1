@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ilha:cristal_de_portal"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ABA",
+      "BCB",
+      "ABA"
+    ],
+    "key": {
+      "A": {
+        "item": "ilha:fragmento_cristal_sombrio"
+      },
+      "B": {
+        "item": "ilha:fragmento_cristal_luminoso"
+      },
+      "C": {
+        "item": "minecraft:amethyst_shard"
+      }
+    },
+    "result": {
+      "item": "ilha:cristal_de_portal",
+      "count": 1
+    }
+  }
+}

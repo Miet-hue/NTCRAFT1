@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "ilha:fragmento_cristal_sombrio",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/items/fragmento_cristal_sombrio"
+      },
+      "geometry": {
+        "default": "geometry.ilha.fragmento_cristal_sombrio"
+      },
+      "render_controllers": [
+        "controller.render.item_default"
+      ]
+    }
+  }
+}

@@ -17,7 +17,8 @@
       },
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 5
-      }
+      },
+      "minecraft:loot": "loot_tables/blocks/cinza_biolume.json"
     }
   }
 }
