@@ -241,4 +241,4 @@ try {
 }
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 23 blocos da dimensão, 3 espécies domesticáveis, O Reflexo, portal da vila, dimensão separada, 6 itens de mão, 2 receitas e 6 drops estão consistentes.");
+console.log("Validação concluída: manifestos, dependências, mundo, céu/cubemap, atmosfera, biomas, fauna, dimensão, vilas, itens e receitas estão consistentes.");
