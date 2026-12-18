@@ -24,16 +24,33 @@ def village_influence(x,z,regions):
   influence=1.0-smooth(distance/(r["radius_blocks"]*1.55))
   if influence>best: best,chosen=influence,r["id"]
  return best,chosen
+def ocean_floor_height(coast, sea_level):
+ # Shelf transitions continuously from the shoreline into the deep ocean.
+ depth = 1.0 + 17.0 * smooth((coast - 1.0) / 0.22)
+ return int(round(sea_level - depth))
 def sample_column(x,z,width,length,sea,regions):
  nx,nz=x/(width*.47),z/(length*.46); radial=math.sqrt(nx*nx+nz*nz)
  coast=radial+noise(x,z,115.0,11)*.035+noise(x,z,37.0,23)*.012
- if coast>1.0:return sea-12,BIOMES["ocean"]
+ nearest = min(regions, key=lambda r: math.hypot(x-r["center"]["x"], z-r["center"]["z"]), default=None)
+ nearest_distance = math.hypot(x-nearest["center"]["x"], z-nearest["center"]["z"]) if nearest else float("inf")
+ # Never cut off a village pad at the shoreline; ocean columns outside the pad
+ # use a gradual underwater shelf instead of the old 12-block vertical cliff.
+ if coast>1.0 and nearest_distance>48.0:
+  return ocean_floor_height(coast, sea),BIOMES["ocean"]
  inland=smooth((1.0-coast)/.30); broad=noise(x,z,180.0,31)*5.5; detail=noise(x,z,52.0,47)*2.0
  ridge=max(0.0,noise(x+430,z-270,125.0,59)); north=max(0.0,-z/(length*.5))
  mountain=ridge*north*34.0; hill=max(0.0,noise(x-210,z+90,210.0,71))*13.0
  elevation=sea+2+inland*(5+broad+detail+hill+mountain); influence,region_id=village_influence(x,z,regions)
- target=sea+(29 if region_id=="mountain_village" else 17 if region_id=="mining_village" else 5)
- elevation=elevation*(1.0-influence*.42)+target*(influence*.42); height=max(sea+1,min(190,round(elevation)))
+ region=next((r for r in regions if r["id"]==region_id),None)
+ if region:
+  distance=math.hypot(x-region["center"]["x"],z-region["center"]["z"])
+  anchor=float(region["anchor_y"])
+  if distance<=48.0:
+   elevation=anchor
+  elif distance<104.0:
+   blend=smooth((distance-48.0)/56.0)
+   elevation=anchor*(1.0-blend)+elevation*blend
+ height=max(sea+1,min(190,round(elevation)))
  if coast>.94 or height<=sea+3 or (region_id=="fishing_coast" and influence>.15):biome=BIOMES["beach"]
  elif region_id=="mountain_village" or height>=sea+34:biome=BIOMES["mountain"]
  elif region_id=="mining_village" or height>=sea+18:biome=BIOMES["hills"]
