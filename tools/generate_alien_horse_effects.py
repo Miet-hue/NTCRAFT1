@@ -34,7 +34,7 @@ def synth(species, event, variant):
         out[int(.28*RATE):int(.28*RATE)+len(b)] += b
     elif event == "neigh":
         out = tone(f * 1.7, 0.78, (1, .48, .22, .08), f * (2.25 if variant == 0 else 1.45))
-        out += .18 * tone(f * .82, .62, (1, .3), f * .55)
+        out += .18 * tone(f * .82, .78, (1, .3), f * .55)
     elif event == "step":
         out = tone(92 + f * .035 + variant * 18, .105, (1, .12), 42 + f * .012)
         t = np.arange(len(out)) / RATE
