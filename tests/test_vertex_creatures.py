@@ -26,6 +26,7 @@ class VertexCreaturesTests(unittest.TestCase):
             tame = wolf["components"]["minecraft:tameable"]
             self.assertEqual(tame["tame_items"], ["ilha:osso_vertice"])
             self.assertIn("ilha:hostile", wolf["component_groups"])
+            self.assertEqual(wolf["events"]["minecraft:entity_spawned"]["add"]["component_groups"], ["ilha:hostile"])
             self.assertIn("ilha:tamed", wolf["component_groups"])
             self.assertIn("ilha:hostile", wolf["events"]["ilha:on_tame"]["remove"]["component_groups"])
     def test_skeleton_drops_special_bone(self):
