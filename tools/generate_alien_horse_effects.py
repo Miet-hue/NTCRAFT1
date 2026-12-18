@@ -36,13 +36,13 @@ def synth(species, event, variant):
         out = tone(f * 1.7, 0.78, (1, .48, .22, .08), f * (2.25 if variant == 0 else 1.45))
         out += .18 * tone(f * .82, .62, (1, .3), f * .55)
     elif event == "step":
-        out = tone(105 + variant * 18, .105, (1, .12), 48)
+        out = tone(92 + f * .035 + variant * 18, .105, (1, .12), 42 + f * .012)
         t = np.arange(len(out)) / RATE
         out += .08 * np.sin(2 * math.pi * (f * .5) * t) * np.exp(-t * 42)
     elif event == "gallop":
         out = np.zeros(int(RATE * .34))
         for i, at in enumerate((0, .105, .21)):
-            hit = tone(145 + 12 * variant + i * 9, .105, (1, .12), 55)
+            hit = tone(118 + f * .045 + 12 * variant + i * 9, .105, (1, .12), 48 + f * .015)
             out[int(at*RATE):int(at*RATE)+len(hit)] += hit
     elif event == "jump":
         out = tone(f * 1.25, .32, (1, .35, .1), f * 2.0)
