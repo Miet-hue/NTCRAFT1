@@ -239,6 +239,7 @@ for (const id of fauna) {
 for (const id of alienHorses) {
   try {
     const behavior = JSON.parse(await readFile("BP/entities/" + id + ".json", "utf8"))["minecraft:entity"];
+    const spawn = JSON.parse(await readFile("BP/spawn_rules/" + id + ".json", "utf8"))["minecraft:spawn_rules"];
     const client = JSON.parse(await readFile("RP/entity/" + id + ".entity.json", "utf8"))["minecraft:client_entity"];
     const geometry = JSON.parse(await readFile("RP/models/entity/" + id + ".geo.json", "utf8"))["minecraft:geometry"];
     const animations = JSON.parse(await readFile("RP/animations/" + id + ".animation.json", "utf8")).animations;
