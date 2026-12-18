@@ -8,6 +8,7 @@ from tools.build_world import (
     build_block_section,
     prepare_source_world,
     register_universal_block_palette,
+    required_village_block_names,
     validate_world_dir,
 )
 
@@ -254,6 +255,21 @@ class UniversalPaletteTests(unittest.TestCase):
             )
 
         self.assertEqual(level.block_palette.blocks, [])
+
+    def test_registers_every_block_used_by_generated_villages(self):
+        import json
+        layout_path = Path(__file__).resolve().parents[1] / "world" / "ilha-viva-world.json"
+        layout = json.loads(layout_path.read_text())
+        names = required_village_block_names(layout["regions"])
+
+        for expected in ("polished_blackstone", "crying_obsidian",
+                         "purple_stained_glass", "amethyst_block", "glowstone"):
+            self.assertIn(expected, names)
+
+        level = FakeBedrockLevel()
+        block_ids = register_universal_block_palette(level, names, block_class=FakeBlock)
+        self.assertEqual(set(block_ids), set(names))
+        self.assertEqual(len(level.block_palette.blocks), len(names))
 
 
 if __name__ == "__main__":

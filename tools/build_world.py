@@ -299,6 +299,12 @@ def register_universal_block_palette(
     return block_ids
 
 
+def required_village_block_names(regions: list[dict]) -> tuple[str, ...]:
+    """Return every block identifier used by generated village structures."""
+    village_blocks = plan_village_blocks(regions)
+    return tuple(sorted({block_name for placements in village_blocks.values()
+                         for _, _, _, block_name in placements}))
+
 def required_chunk_max(surface, trees: list, village_blocks: list) -> int:
     """Return the highest Y that must be materialized, including tree crowns."""
     return max(
@@ -330,16 +336,18 @@ def write_terrain_to_world(
     if width != int(target["width_blocks"]) or length != int(target["length_blocks"]):
         raise SystemExit("Dimensões do heightfield não correspondem ao contrato do mundo.")
 
-    block_ids = register_universal_block_palette(
-        level,
-        (
-            "air", "bedrock", "stone", "dirt", "grass_block",
-            "sand", "water", "snow_block", "oak_log", "oak_leaves", "short_grass", "fern", "dandelion", "poppy",
-            "cornflower", "oxeye_daisy", "andesite", "mossy_cobblestone",
-            "oak_planks", "spruce_planks", "cobblestone", "stone_bricks", "glass",
-            "oak_fence", "barrel", "lantern", "campfire",
-        ),
+    regions = layout.get("regions", [])
+    village_blocks = plan_village_blocks(regions)
+    terrain_block_names = (
+        "air", "bedrock", "stone", "dirt", "grass_block",
+        "sand", "water", "snow_block", "oak_log", "oak_leaves", "short_grass", "fern", "dandelion", "poppy",
+        "cornflower", "oxeye_daisy", "andesite", "mossy_cobblestone",
     )
+    # Register every material placed by village structures. This prevents a
+    # missing palette key from aborting the chunk build after hours of work.
+    village_block_names = required_village_block_names(regions)
+    block_names = tuple(dict.fromkeys((*terrain_block_names, *village_block_names)))
+    block_ids = register_universal_block_palette(level, block_names)
     biome_names = {
         0: "minecraft:deep_ocean",
         1: "minecraft:beach",
@@ -360,10 +368,8 @@ def write_terrain_to_world(
     max_height = int(heights.max())
     min_height = int(heights.min())
     total_chunks = (width // 16) * (length // 16)
-    regions = layout.get("regions", [])
     trees_written = 0
     ground_details_written = 0
-    village_blocks = plan_village_blocks(regions)
     village_blocks_written = 0
 
     print(
