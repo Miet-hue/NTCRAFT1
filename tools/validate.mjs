@@ -208,6 +208,30 @@ try {
   errors.push("Não foi possível auditar os ovos de spawn: " + String(error));
 }
 
+// Animações aprimoradas dos alienígenas: olhar, piscar, alegria, osso dos olhos e propriedade de domesticação.
+for (const id of fauna) {
+  try {
+    const animations = JSON.parse(await readFile("RP/animations/" + id + ".animation.json", "utf8")).animations;
+    const geometry = JSON.parse(await readFile("RP/models/entity/" + id + ".geo.json", "utf8"))["minecraft:geometry"][0];
+    const behavior = JSON.parse(await readFile("BP/entities/" + id + ".json", "utf8"))["minecraft:entity"];
+    const client = JSON.parse(await readFile("RP/entity/" + id + ".entity.json", "utf8"))["minecraft:client_entity"];
+    const boneNames = new Set(geometry.bones.map(bone => bone.name));
+    for (const name of ["look", "blink", "joy"]) {
+      const animation = animations?.["animation.ilha." + id + "." + name];
+      if (!animation) { errors.push("Animação ausente (" + id + "): " + name); continue; }
+      for (const bone of Object.keys(animation.bones ?? {})) {
+        if (!boneNames.has(bone)) errors.push("Animação " + id + "." + name + " usa osso inexistente: " + bone);
+      }
+    }
+    if (!boneNames.has("eyes")) errors.push("Osso dos olhos ausente (piscar): " + id);
+    if (behavior?.description?.properties?.["ilha:tamed"]?.client_sync !== true) errors.push("Propriedade ilha:tamed ausente/sem client_sync: " + id);
+    if (behavior?.events?.["ilha:on_tame"]?.set_property?.["ilha:tamed"] !== true) errors.push("Evento de domesticação não marca ilha:tamed: " + id);
+    for (const short of ["look", "blink", "joy"]) {
+      if (client?.description?.animations?.[short] !== "animation.ilha." + id + "." + short) errors.push("Animação não associada no cliente (" + id + "): " + short);
+    }
+  } catch (error) { errors.push("Animações aprimoradas incompletas (" + id + "): " + String(error)); }
+}
+
 // Sons originais dos mobs alienígenas: definições, arquivos .ogg e mapeamento por evento.
 let soundCount = 0;
 try {

@@ -15,19 +15,27 @@
       "animations": {
         "movement": "controller.animation.ilha_fauna.movement",
         "idle": "animation.ilha.bolhote.idle",
-        "walk": "animation.ilha.bolhote.walk"
+        "walk": "animation.ilha.bolhote.walk",
+        "look": "animation.ilha.bolhote.look",
+        "blink": "animation.ilha.bolhote.blink",
+        "joy": "animation.ilha.bolhote.joy"
       },
       "scripts": {
         "animate": [
-          "movement"
+          "movement",
+          "look",
+          "blink",
+          {
+            "joy": "q.property('ilha:tamed')"
+          }
         ]
       },
       "render_controllers": [
         "controller.render.ilha_fauna"
       ],
       "spawn_egg": {
-        "base_color": "#8BC9B5",
-        "overlay_color": "#F4E6A8"
+        "base_color": "#5CBEDE",
+        "overlay_color": "#FFE087"
       }
     }
   }

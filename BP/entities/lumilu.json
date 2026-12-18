@@ -5,7 +5,14 @@
       "identifier": "ilha:lumilu",
       "is_spawnable": true,
       "is_summonable": true,
-      "is_experimental": false
+      "is_experimental": false,
+      "properties": {
+        "ilha:tamed": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
     },
     "components": {
       "minecraft:type_family": {
@@ -80,6 +87,9 @@
           "component_groups": [
             "ilha:tamed"
           ]
+        },
+        "set_property": {
+          "ilha:tamed": true
         }
       }
     },

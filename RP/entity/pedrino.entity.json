@@ -15,19 +15,27 @@
       "animations": {
         "movement": "controller.animation.ilha_fauna.movement",
         "idle": "animation.ilha.pedrino.idle",
-        "walk": "animation.ilha.pedrino.walk"
+        "walk": "animation.ilha.pedrino.walk",
+        "look": "animation.ilha.pedrino.look",
+        "blink": "animation.ilha.pedrino.blink",
+        "joy": "animation.ilha.pedrino.joy"
       },
       "scripts": {
         "animate": [
-          "movement"
+          "movement",
+          "look",
+          "blink",
+          {
+            "joy": "q.property('ilha:tamed')"
+          }
         ]
       },
       "render_controllers": [
         "controller.render.ilha_fauna"
       ],
       "spawn_egg": {
-        "base_color": "#8BC9B5",
-        "overlay_color": "#F4E6A8"
+        "base_color": "#A691CF",
+        "overlay_color": "#F6D38B"
       }
     }
   }
