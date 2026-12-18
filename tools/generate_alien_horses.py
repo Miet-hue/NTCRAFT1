@@ -124,6 +124,9 @@ def generate(root=ROOT):
             old="\n".join(line for line in old.splitlines() if not line.startswith(key))
             label=s["name"] if lang=="pt_BR.lang" else s["en"]
             old += ("\n" if old else "")+key+label
+            egg_key="item.spawn_egg.entity.ilha:"+sid+".name="
+            old="\n".join(line for line in old.splitlines() if not line.startswith(egg_key))
+            old += "\n"+egg_key+label
         path.write_text(old.rstrip()+"\n",encoding="utf-8")
     return len(SPECIES)
 
