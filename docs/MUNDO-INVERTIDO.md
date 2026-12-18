@@ -1,29 +1,30 @@
-# Mundo Invertido — primeira câmara e atmosfera
+# Mundo Invertido
 
-## Câmara atual
+## Acesso e retorno sem comandos
 
-- Câmara de 33 × 33 blocos com paredes e teto de basalto/deepslate.
-- Piso irregular de deepslate e tuff, com manchas de basalto e cascalho.
-- Lago subterrâneo, seis depósitos de ametista iluminados, estalactites e vegetação alienígena provisória.
-- Construção em lotes de 96 blocos por tick; ticking area temporária mantém os chunks carregados.
-- O jogador só é teleportado depois que a sala termina de ser construída.
+A entrada fica na boca da mina da Vila Mineiradora. O Behavior Pack monitora a proximidade do jogador e faz a transição automaticamente. Dentro da dimensão, um portal de cristal leva de volta à posição de entrada; se o jogador reconectar, o retorno seguro é a mina da Vila Mineiradora.
 
-## Atmosfera do Resource Pack
+A progressão não depende de scriptevent, tp, fog ou cheats. A atmosfera é construída com geometria, blocos e iluminação próprios.
 
-O arquivo `RP/fogs/inverted_world.json` define a névoa própria `ilha:nevoa_invertida`:
+## Dimensão
 
-- Ar: névoa violeta-escura, começa perto do jogador e fecha a visão a 34 blocos.
-- Clima: camada mais densa e escura.
-- Água: névoa roxo-profunda com alcance menor para dar leitura de lago subterrâneo.
+- Dimensão Bedrock personalizada ilha:mundo_invertido, com geração void.
+- Região explorável de 97 × 97 blocos.
+- Câmara principal, corredores laterais, lago subterrâneo e arena do chefe.
+- Paredes e teto de basalto/deepslate.
+- Cristais luminosos, raízes, fungos, musgo bioluminescente e árvores alienígenas com copas densas.
+- Construção em lotes de 96 blocos por tick e ticking area temporária.
 
-Na entrada, o script aplica a névoa ao jogador com `/fog push`; na saída, remove apenas a camada identificada por `ilha_invertido`, sem limpar outras névoas do jogador.
+## O Reflexo
 
-**Requisito de jogo:** a documentação oficial do comando `/fog` marca o comando como exigindo cheats/permissão de Game Directors. Se a permissão estiver desativada, a caverna continua acessível, mas a névoa personalizada não será aplicada; o script avisa o jogador em vez de bloquear a entrada.
+O chefe ilha:o_reflexo possui entidade de comportamento, modelo, textura e combate corpo a corpo. Sua aparência é uma silhueta espectral original inspirada no jogador. A cópia dinâmica de uma skin arbitrária não é presumida como suportada pela Script API Bedrock e permanece uma limitação técnica separada.
 
-## Limitações conhecidas
+## Blocos e assets
 
-- Esta é a primeira sala explorável, não a dimensão inteira.
-- Os blocos ainda são vanilla; cristais e vegetação ainda não têm modelos/texturas próprios.
-- O lago ainda não tem pesca, loot ou criaturas.
-- O chefe O Reflexo ainda não foi implementado.
-- Testes automatizados validam JSON, integração prevista e estrutura do pacote; não substituem teste dentro do Minecraft Android.
+Os scripts de geração produzem blocos e texturas próprios para raízes, fungos, musgo bioluminescente, cristais sombrios, cristais luminosos e cristal do portal, além do conjunto cinzento original.
+
+Os geradores são versionados. O workflow materializa os arquivos finais, os versiona no repositório e os inclui no .mcaddon. A validação confere entidades, geometrias, texturas, blocos e referências antes do empacotamento.
+
+## Limitações restantes
+
+A dimensão atual é uma primeira região explorável, não um mundo infinito. A arena e a IA do chefe precisam de testes funcionais e balanceamento no Minecraft Android. O lago ainda não possui pesca/loot próprios.

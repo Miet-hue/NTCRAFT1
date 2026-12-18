@@ -1,33 +1,19 @@
-# Vilas do Ilha Viva — primeira construção
+# Vilas da Ilha Viva
 
-## Implantação
+As três vilas são gravadas diretamente no mundo .mcworld pelo construtor de chunks. O jogador não precisa executar comandos nem acionar um construtor para encontrá-las.
 
 | Vila | Centro X/Z | Cota estrutural | Identidade |
 |---|---:|---:|---|
-| Pesqueira | -650 / 350 | Y=68 | Areia, madeira clara e telhados azul-petróleo |
-| Mineiradora | 500 / 250 | Y=78 | Colinas, pedra, madeira escura e cobre |
-| Montanhosa | -250 / -620 | Y=94 | Pedra, abeto e telhados de ardósia |
+| Pesqueira | -650 / 350 | Y=68 | Areia, madeira clara, mercado, farol e píer |
+| Mineiradora | 500 / 250 | Y=78 | Pedra, madeira escura, depósito, fundição e mina |
+| Montanhosa | -250 / -620 | Y=94 | Pedra, abeto, observatório e portal arquitetônico |
 
-## Estruturas previstas na primeira passagem
+A boca da mina da Vila Mineiradora fica próxima de X=478, Z=260. Ao atravessá-la, o jogador é levado automaticamente ao Mundo Invertido.
 
-- **Pesqueira:** três casas, mercado de peixes, farol e píer de madeira.
-- **Mineiradora:** três casas, depósito de minérios, fundição e entrada de mina.
-- **Montanhosa:** três casas, posto de guarda, observatório e portal arquitetônico de acesso às minas.
+## Proteções do construtor complementar
 
-## Execução no jogo
+O construtor de estruturas em runtime mantém lotes limitados por tick, ticking areas temporárias com remoção garantida, marcadores persistentes contra reconstrução e bloqueio de construções concorrentes por vila e por jogador. Esse construtor é complementar; não é requisito para as vilas pré-construídas.
 
-Com o Behavior Pack ativo e cheats habilitados:
+## Limitações
 
-- `/scriptevent ilha:vilas` constrói as três vilas em sequência.
-- `/scriptevent ilha:vila_pesqueira` constrói somente a vila costeira.
-- `/scriptevent ilha:vila_mineiradora` constrói somente a vila mineiradora.
-- `/scriptevent ilha:vila_montanhosa` constrói somente a vila montanhosa.
-
-Cada vila usa uma ticking area temporária, lotes de até 96 operações por tick e um marcador persistente para evitar reconstrução acidental. A execução é sequencial para limitar a carga no Android.
-
-## Limitações desta passagem
-
-- As cotas Y são âncoras de construção planejadas; a integração fina com o relevo definitivo ainda depende da materialização dos chunks da ilha.
-- A primeira passagem usa blocos vanilla. Não inclui aldeões, profissões, rotinas, economia, interiores mobiliados completos, barcos funcionais ou comércio.
-- A plataforma estrutural nivelada é provisória e deverá ser mesclada ao relevo final, em vez de permanecer como um tabuleiro elevado.
-- A validação automatizada confirma layout e integração do código, não aparência nem desempenho no Minecraft Android.
+As estruturas atuais usam blocos vanilla e ainda não incluem aldeões, profissões, rotinas, interiores mobiliados completos ou economia. O ajuste fino de fundações ao relevo precisa ser confirmado visualmente no Bedrock Android.

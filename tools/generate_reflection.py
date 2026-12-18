@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Generate O Reflexo: original boss entity, geometry, texture and combat behavior."""
+from pathlib import Path
+import json,struct,zlib
+ROOT=Path(__file__).resolve().parents[1]
+def chunk(t,d):
+ p=t+d; return struct.pack(">I",len(d))+p+struct.pack(">I",zlib.crc32(p)&0xffffffff)
+def png(path):
+ w=h=64; raw=bytearray()
+ for y in range(h):
+  raw.append(0)
+  for x in range(w):
+   edge=(x+y)%11==0
+   if 25<x<39 and 15<y<24: c=(220,205,255,255) if edge else (22,13,34,255)
+   elif edge: c=(117,75,160,255)
+   else: c=(31+(x*3+y)%17,22+(y*2)%13,43+(x+y)%19,255)
+   raw.extend(c)
+ ih=struct.pack(">IIBBBBB",w,h,8,6,0,0,0)
+ path.parent.mkdir(parents=True,exist_ok=True)
+ path.write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",ih)+chunk(b"IDAT",zlib.compress(bytes(raw),9))+chunk(b"IEND",b""))
+def write(root,path,data):
+ p=root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+def generate(root=ROOT):
+ root=Path(root)
+ behavior={"format_version":"1.21.0","minecraft:entity":{"description":{"identifier":"ilha:o_reflexo","is_spawnable":False,"is_summonable":True,"is_experimental":False},"components":{
+ "minecraft:type_family":{"family":["ilha_boss","monster","mob"]},"minecraft:health":{"value":180,"max":180},
+ "minecraft:collision_box":{"width":0.8,"height":2.6},"minecraft:movement":{"value":0.28},
+ "minecraft:navigation.walk":{"can_path_over_water":True,"avoid_water":False},"minecraft:movement.basic":{},"minecraft:jump.static":{},"minecraft:physics":{},
+ "minecraft:attack":{"damage":8},"minecraft:behavior.float":{"priority":0},
+ "minecraft:behavior.nearest_attackable_target":{"priority":1,"within_radius":32,"must_see":True,"entity_types":[{"filters":{"test":"is_family","subject":"other","value":"player"},"max_dist":32}]},
+ "minecraft:behavior.melee_attack":{"priority":2,"speed_multiplier":1.15,"track_target":True},
+ "minecraft:behavior.random_stroll":{"priority":7,"speed_multiplier":0.7},"minecraft:behavior.look_at_player":{"priority":8,"look_distance":24},
+ "minecraft:knockback_resistance":{"value":0.8},"minecraft:follow_range":{"value":40},"minecraft:damage_sensor":{"triggers":[{"cause":"fall","deals_damage":False}]}
+ }}}
+ geo={"format_version":"1.12.0","minecraft:geometry":[{"description":{"identifier":"geometry.ilha.o_reflexo","texture_width":64,"texture_height":64,"visible_bounds_width":2.5,"visible_bounds_height":3.2,"visible_bounds_offset":[0,1.2,0]},"bones":[
+ {"name":"body","pivot":[0,12,0],"cubes":[{"origin":[-4,4,-2],"size":[8,13,4],"uv":[0,0]}]},
+ {"name":"head","parent":"body","pivot":[0,17,0],"cubes":[{"origin":[-4,17,-2],"size":[8,8,4],"uv":[0,20]}]},
+ {"name":"left_arm","parent":"body","pivot":[5,15,0],"cubes":[{"origin":[5,6,-2],"size":[3,10,4],"uv":[24,0]}]},
+ {"name":"right_arm","parent":"body","pivot":[-5,15,0],"cubes":[{"origin":[-8,6,-2],"size":[3,10,4],"uv":[24,0]}]},
+ {"name":"left_leg","parent":"body","pivot":[-2,5,0],"cubes":[{"origin":[-4,-5,-2],"size":[4,10,4],"uv":[40,0]}]},
+ {"name":"right_leg","parent":"body","pivot":[2,5,0],"cubes":[{"origin":[0,-5,-2],"size":[4,10,4],"uv":[40,0]}]}]}]}
+ client={"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"ilha:o_reflexo","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/entity/o_reflexo"},"geometry":{"default":"geometry.ilha.o_reflexo"},"render_controllers":["controller.render.default"],"spawn_egg":{"base_color":"#21172F","overlay_color":"#A77AD5"}}}}
+ write(root,"BP/entities/o_reflexo.json",behavior);write(root,"RP/entity/o_reflexo.entity.json",client);write(root,"RP/models/entity/o_reflexo.geo.json",geo)
+ png(root/"RP/textures/entity/o_reflexo.png")
+ lang="entity.ilha:o_reflexo.name=O Reflexo\n"
+ for file in ["pt_BR.lang","en_US.lang"]:
+  p=root/"RP/texts"/file;p.parent.mkdir(parents=True,exist_ok=True);old=p.read_text(encoding="utf-8") if p.exists() else ""
+  if "entity.ilha:o_reflexo.name=" not in old:p.write_text(old.rstrip()+"\n"+lang,encoding="utf-8")
+ return 4
+if __name__=="__main__": print(f"Chefe O Reflexo gerado: {generate()} assets.")

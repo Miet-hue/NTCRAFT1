@@ -1,97 +1,48 @@
-import { world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { ensureInvertedCave } from "./inverted-cave-builder.js";
 import { CAVE } from "./inverted-cave-layout.js";
-
-const DIMENSION_ID = "ilha:mundo_invertido";
-const SPAWN = CAVE.spawn;
-const RETURN_FALLBACK = { x: -250, y: 90, z: -620 };
-const FOG_ID = "ilha:nevoa_invertida";
-const FOG_TAG = "ilha_invertido";
-const returnPoints = new Map();
-const pendingEntries = new Set();
-
-function applyInvertedFog(player) {
-  try {
-    player.runCommand(`fog @s push ${FOG_ID} ${FOG_TAG}`);
-    return true;
-  } catch (error) {
-    player.sendMessage("§e[Ilha Viva]§r A névoa especial não foi ativada. Confira se os comandos/cheats estão habilitados e se o Resource Pack está ativo.");
-    return false;
-  }
+// Coordenadas correspondem à boca da mina materializada por village_structures.py.
+const DIMENSION_ID="ilha:mundo_invertido";
+const MINING_GATE={x:478,y:79,z:260};
+const RETURN_FALLBACK={x:478,y:79,z:253};
+const pending=new Set(),returnPoints=new Map();
+let monitorStarted=false;
+function distanceSq(a,b){const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z;}
+function buildReturnGate(dimension){
+ const {x,z,y}=CAVE.entrance;
+ for(let h=0;h<=4;h++)for(const dx of [-2,2])dimension.getBlock({x:x+dx,y:y+h,z})?.setType("ilha:cinza_basalt");
+ for(let dx=-2;dx<=2;dx++)dimension.getBlock({x:x+dx,y:y+4,z})?.setType("ilha:cinza_basalt");
+ for(let h=1;h<=3;h++)for(let dx=-1;dx<=1;dx++)dimension.getBlock({x:x+dx,y:y+h,z})?.setType("minecraft:air");
+ dimension.getBlock({x,y:y+1,z})?.setType("ilha:cristal_portal");
 }
-
-function removeInvertedFog(player) {
-  try {
-    player.runCommand(`fog @s remove ${FOG_TAG}`);
-    return true;
-  } catch (error) {
-    player.sendMessage("§e[Ilha Viva]§r Não foi possível remover a névoa automaticamente. Execute /fog @s remove " + FOG_TAG + " se ela permanecer.");
-    return false;
-  }
+export async function enterInvertedWorld(player){
+ if(player.dimension.id===DIMENSION_ID||pending.has(player.id))return;
+ pending.add(player.id);
+ const destination=world.getDimension(DIMENSION_ID),areaId="ilha_inv_"+player.id.replace(/[^a-zA-Z0-9_]/g,"_");
+ const opts={dimension:destination,from:{x:CAVE.min-2,y:47,z:CAVE.min-2},to:{x:CAVE.max+2,y:CAVE.ceilingY+3,z:CAVE.max+2}};
+ returnPoints.set(player.id,{dimensionId:player.dimension.id,location:{x:player.location.x,y:player.location.y,z:player.location.z}});
+ try{
+  if(!world.tickingAreaManager.hasCapacity(opts))throw new Error("Limite de áreas carregadas atingido.");
+  await world.tickingAreaManager.createTickingArea(areaId,opts);
+  await ensureInvertedCave(destination);buildReturnGate(destination);
+  player.teleport(CAVE.spawn,{dimension:destination});
+  player.sendMessage("§5[Ilha Viva]§r Você atravessou a fenda. O portal de retorno está marcado na caverna.");
+ }catch(e){returnPoints.delete(player.id);player.sendMessage("§c[Ilha Viva]§r Falha ao abrir a passagem: "+String(e));}
+ finally{if(world.tickingAreaManager.hasTickingArea(areaId))world.tickingAreaManager.removeTickingArea(areaId);pending.delete(player.id);}
 }
-
-export async function enterInvertedWorld(player) {
-  if (player.dimension.id === DIMENSION_ID || pendingEntries.has(player.id)) {
-    player.sendMessage("§e[Ilha Viva]§r Você já está entrando ou está no Mundo Invertido.");
-    return;
-  }
-
-  let destination;
-  try {
-    destination = world.getDimension(DIMENSION_ID);
-  } catch (error) {
-    player.sendMessage("§c[Ilha Viva]§r Dimensão indisponível. Verifique o Behavior Pack.");
-    return;
-  }
-
-  const areaId = "ilha_invertido_" + player.id.replace(/[^a-zA-Z0-9_]/g, "_");
-  const areaOptions = {
-    dimension: destination,
-    from: { x: CAVE.min - 2, y: 47, z: CAVE.min - 2 },
-    to: { x: CAVE.max + 2, y: CAVE.ceilingY + 2, z: CAVE.max + 2 }
-  };
-
-  pendingEntries.add(player.id);
-  returnPoints.set(player.id, {
-    dimensionId: player.dimension.id,
-    location: { x: player.location.x, y: player.location.y, z: player.location.z }
-  });
-  player.sendMessage("§5[Ilha Viva]§r Preparando a caverna do Mundo Invertido...");
-
-  try {
-    if (!world.tickingAreaManager.hasCapacity(areaOptions)) {
-      throw new Error("Limite de chunks temporários atingido.");
-    }
-    await world.tickingAreaManager.createTickingArea(areaId, areaOptions);
-    await ensureInvertedCave(destination);
-    player.teleport(SPAWN, { dimension: destination });
-    applyInvertedFog(player);
-    player.sendMessage("§5[Ilha Viva]§r Você entrou. Explore o lago e os cristais; use §e/scriptevent ilha:retornar§5 para voltar.");
-  } catch (error) {
-    returnPoints.delete(player.id);
-    player.sendMessage("§c[Ilha Viva]§r Falha ao preparar a caverna: " + String(error));
-  } finally {
-    if (world.tickingAreaManager.hasTickingArea(areaId)) {
-      world.tickingAreaManager.removeTickingArea(areaId);
-    }
-    pendingEntries.delete(player.id);
-  }
+export function returnFromInvertedWorld(player){
+ if(player.dimension.id!==DIMENSION_ID)return;
+ const saved=returnPoints.get(player.id);
+ try{const dim=world.getDimension(saved?.dimensionId??"minecraft:overworld");
+ player.teleport(saved?.location??RETURN_FALLBACK,{dimension:dim});returnPoints.delete(player.id);
+ player.sendMessage("§a[Ilha Viva]§r Você voltou à mina da Vila Mineiradora.");}
+ catch(e){player.sendMessage("§c[Ilha Viva]§r Falha no retorno: "+String(e));}
 }
-
-export function returnFromInvertedWorld(player) {
-  if (player.dimension.id !== DIMENSION_ID) {
-    player.sendMessage("§e[Ilha Viva]§r Você não está no Mundo Invertido.");
-    return;
-  }
-
-  const saved = returnPoints.get(player.id);
-  try {
-    removeInvertedFog(player);
-    const dimension = world.getDimension(saved?.dimensionId ?? "minecraft:overworld");
-    player.teleport(saved?.location ?? RETURN_FALLBACK, { dimension });
-    returnPoints.delete(player.id);
-    player.sendMessage("§a[Ilha Viva]§r Você voltou ao mundo principal.");
-  } catch (error) {
-    player.sendMessage("§c[Ilha Viva]§r Não foi possível retornar: " + String(error));
-  }
+export function startAutomaticInvertedWorldAccess(){
+ if(monitorStarted)return;monitorStarted=true;
+ system.runInterval(()=>{for(const p of world.getAllPlayers()){
+  if(pending.has(p.id))continue;
+  if(p.dimension.id==="minecraft:overworld"&&distanceSq(p.location,MINING_GATE)<=(4.2*4.2))void enterInvertedWorld(p);
+  else if(p.dimension.id===DIMENSION_ID&&distanceSq(p.location,CAVE.entrance)<=(3*3))returnFromInvertedWorld(p);
+ }},10);
 }

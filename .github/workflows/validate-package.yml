@@ -49,6 +49,15 @@ jobs:
       - name: Gerar fauna alienígena e assets
         run: python3 tools/generate_fauna.py
 
+      - name: Adicionar domesticação à fauna
+        run: python3 tools/enhance_fauna.py
+
+      - name: Gerar O Reflexo e seus assets
+        run: python3 tools/generate_reflection.py
+
+      - name: Gerar flora e cristais exclusivos
+        run: python3 tools/generate_dimension_flora.py
+
       - name: Validar pacotes
         run: npm run validate
 

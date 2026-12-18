@@ -30,7 +30,7 @@ try {
   }
 } catch (error) { errors.push("JSON da névoa inválido: " + String(error)); }
 
-const ids = ["cinza_pedra","cinza_terra","cinza_grama","cinza_areia","cinza_madeira","cinza_deepslate","cinza_tuff","cinza_basalt","cinza_cascalho","cinza_tijolos_deepslate","cinza_tronco","cinza_pedregulho","cinza_tijolos_pedra","cinza_pedra_musgosa","cinza_folhas","cinza_argila","cinza_neve"];
+const ids = ["cinza_pedra","cinza_terra","cinza_grama","cinza_areia","cinza_madeira","cinza_deepslate","cinza_tuff","cinza_basalt","cinza_cascalho","cinza_tijolos_deepslate","cinza_tronco","cinza_pedregulho","cinza_tijolos_pedra","cinza_pedra_musgosa","cinza_folhas","cinza_argila","cinza_neve","cinza_raizes","cinza_fungo","cinza_biolume","cinza_cristal","cristal_luminoso","cristal_portal"];
 try {
   const atlas = JSON.parse(await readFile("RP/textures/terrain_texture.json", "utf8"));
   const blockFiles = new Set(await readdir("BP/blocks"));
@@ -54,6 +54,7 @@ for (const id of fauna) {
     const client = JSON.parse(await readFile("RP/entity/" + id + ".entity.json","utf8"))["minecraft:client_entity"];
     const geometry = JSON.parse(await readFile("RP/models/entity/" + id + ".geo.json","utf8"))["minecraft:geometry"];
     if (behavior?.description?.identifier !== "ilha:" + id) errors.push("Behavior entity inválida: " + id);
+    if (!behavior?.components?.["minecraft:tameable"]) errors.push("Domesticação ausente: " + id);
     if (spawn?.description?.identifier !== "ilha:" + id) errors.push("Spawn rule inválida: " + id);
     if (client?.description?.identifier !== "ilha:" + id) errors.push("Client entity inválida: " + id);
     if (client?.description?.geometry?.default !== "geometry.ilha." + id) errors.push("Referência de geometria inválida: " + id);
@@ -68,9 +69,19 @@ for (const id of fauna) {
 try { await access("RP/render_controllers/fauna.render_controllers.json"); }
 catch { errors.push("Render controller da fauna ausente."); }
 try {
+ const boss=JSON.parse(await readFile("BP/entities/o_reflexo.json","utf8"))["minecraft:entity"];
+ const client=JSON.parse(await readFile("RP/entity/o_reflexo.entity.json","utf8"))["minecraft:client_entity"];
+ const geometry=JSON.parse(await readFile("RP/models/entity/o_reflexo.geo.json","utf8"))["minecraft:geometry"];
+ if(boss?.description?.identifier!=="ilha:o_reflexo")errors.push("Entidade O Reflexo inválida.");
+ if(!boss?.components?.["minecraft:behavior.melee_attack"])errors.push("Combate corpo a corpo de O Reflexo ausente.");
+ if(client?.description?.geometry?.default!=="geometry.ilha.o_reflexo")errors.push("Geometria do chefe inválida.");
+ if(geometry?.[0]?.description?.identifier!=="geometry.ilha.o_reflexo")errors.push("Modelo do chefe ausente.");
+ await access("RP/textures/entity/o_reflexo.png");
+} catch(error){errors.push("Assets de O Reflexo incompletos: "+String(error));}
+try {
   const controller = JSON.parse(await readFile("RP/animation_controllers/fauna.animation_controllers.json","utf8"))["animation_controllers"]?.["controller.animation.ilha_fauna.movement"];
   if (!controller?.states?.default?.animations?.includes("idle") || !controller?.states?.moving?.animations?.includes("walk")) errors.push("Estados idle/walk do controlador de animação inválidos.");
 } catch (error) { errors.push("Controlador de animação da fauna ausente ou inválido: " + String(error)); }
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 17 blocos cinzentos e 3 espécies alienígenas estão consistentes.");
+console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 23 blocos da dimensão, 3 espécies domesticáveis e O Reflexo estão consistentes.");
