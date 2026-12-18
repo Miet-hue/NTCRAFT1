@@ -112,6 +112,17 @@ function* buildLighthouse(village, building) {
   yield { x: cx, y: y + 8, z: cz, type: "minecraft:sea_lantern" };
 }
 
+function* buildPortal(village, building) {
+  const cx=village.center.x+building.dx, cz=village.center.z+building.dz, y=village.anchorY;
+  for(let dx=-2;dx<=2;dx++) yield {x:cx+dx,y,z:cz,type:"minecraft:polished_blackstone"};
+  for(let h=1;h<=5;h++){yield {x:cx-2,y:y+h,z:cz,type:"minecraft:crying_obsidian"};yield {x:cx+2,y:y+h,z:cz,type:"minecraft:crying_obsidian"};}
+  for(let dx=-2;dx<=2;dx++) yield {x:cx+dx,y:y+6,z:cz,type:"minecraft:crying_obsidian"};
+  for(let dx=-1;dx<=1;dx++) for(let h=1;h<=4;h++) yield {x:cx+dx,y:y+h,z:cz,type:"minecraft:purple_stained_glass"};
+  yield {x:cx,y:y+1,z:cz,type:"ilha:cristal_portal"};
+  for(const dx of [-3,3]){yield {x:cx+dx,y:y+1,z:cz,type:"minecraft:amethyst_block"};yield {x:cx+dx,y:y+2,z:cz,type:"minecraft:glowstone"};}
+  yield {x:cx,y:y+7,z:cz,type:"minecraft:amethyst_block"};
+}
+
 function* buildDock(village) {
   const { x: cx, z: cz } = village.center;
   const y = village.anchorY - 1;
@@ -127,6 +138,7 @@ function* villageOperations(village) {
   yield* buildPlatform(village);
   for (const building of village.buildings) {
     if (building.kind === "lighthouse") yield* buildLighthouse(village, building);
+    else if (building.kind === "portal") yield* buildPortal(village, building);
     else yield* buildHouse(village, building);
   }
   if (village.dock) yield* buildDock(village);

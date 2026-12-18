@@ -321,5 +321,29 @@ try {
   }
 } catch (error) { errors.push("Sons dos alienígenas ausentes ou inválidos: " + String(error)); }
 
+
+for (const pack of ["BP","RP"]) {
+  try { await access(pack + "/pack_icon.png"); }
+  catch { errors.push("Ícone do pacote ausente: " + pack + "/pack_icon.png"); }
+}
+try {
+  const main = await readFile("BP/scripts/main.js", "utf8");
+  if (!main.includes('import { buildVillages } from "./villages/village-builder.js";')) errors.push("Inicialização das vilas não ligada ao script principal.");
+  if (!main.includes("world.setDefaultSpawnLocation(SAFE_SPAWN)") || !main.includes("player.teleport(SAFE_SPAWN")) errors.push("Ponto de nascimento seguro não configurado.");
+  if (!main.includes("dimension.spawnEntity(horse.id, horse.location)")) errors.push("Spawn inicial de cavalos não configurado.");
+} catch (error) { errors.push("Bootstrap do mundo ausente ou inválido: " + String(error)); }
+try {
+  const atlas = JSON.parse(await readFile("RP/textures/item_texture.json", "utf8")).texture_data ?? {};
+  for (const id of alienHorses) {
+    const itemId = "ovo_" + id;
+    const item = JSON.parse(await readFile("BP/items/" + itemId + ".json", "utf8"))["minecraft:item"];
+    if (item?.description?.identifier !== "ilha:" + itemId) errors.push("Ovo de cavalo inválido: " + itemId);
+    if (item?.components?.["minecraft:entity_placer"]?.entity !== "ilha:" + id) errors.push("Ovo não invoca a entidade correta: " + itemId);
+    const icon = item?.components?.["minecraft:icon"]?.texture;
+    if (icon !== itemId || !atlas[icon]) errors.push("Ícone do ovo ausente no atlas: " + itemId);
+    await access("RP/textures/items/" + itemId + ".png");
+  }
+} catch (error) { errors.push("Ovos texturizados dos cavalos ausentes ou inválidos: " + String(error)); }
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 23 blocos da dimensão, 3 espécies domesticáveis, O Reflexo, portal da vila, dimensão separada, 6 itens de mão, 2 receitas, 6 drops e " + soundCount + " arquivos de som dos alienígenas estão consistentes.");

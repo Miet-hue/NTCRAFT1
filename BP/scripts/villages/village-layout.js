@@ -42,7 +42,8 @@ export const VILLAGES = [
       { id: "casa_mineiro_3", kind: "house", dx: -13, dz: 10, width: 7, depth: 7 },
       { id: "deposito_minerios", kind: "depot", dx: 12, dz: 10, width: 9, depth: 7 },
       { id: "fundicao", kind: "smeltery", dx: 0, dz: -19, width: 9, depth: 7 },
-      { id: "entrada_mina", kind: "mine", dx: 0, dz: 19, width: 9, depth: 5 }
+      { id: "entrada_mina", kind: "mine", dx: 0, dz: 19, width: 9, depth: 5 },
+      { id: "portal_vertice", kind: "portal", dx: -40, dz: 8, width: 5, depth: 1 }
     ],
     dock: false
   },
@@ -75,8 +76,9 @@ export function getVillage(id) {
 }
 
 export function villageBounds(village) {
+  const portalReach = village.id === "mining_village" ? 48 : 0;
   return {
-    from: { x: village.center.x - village.radius - 3, y: village.anchorY - 6, z: village.center.z - village.radius - 3 },
+    from: { x: village.center.x - village.radius - 3 - portalReach, y: village.anchorY - 6, z: village.center.z - village.radius - 3 },
     to: { x: village.center.x + village.radius + 3, y: village.anchorY + 15, z: village.center.z + village.radius + 32 }
   };
 }

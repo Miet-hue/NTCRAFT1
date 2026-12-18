@@ -70,6 +70,12 @@ jobs:
       - name: Gerar cavalos alienígenas montáveis
         run: python tools/generate_alien_horses.py
 
+      - name: Gerar ovos de invocação texturizados dos cavalos
+        run: python tools/generate_alien_horse_items.py
+
+      - name: Gerar ícones dos pacotes BP e RP
+        run: python tools/generate_pack_icons.py
+
       - name: Gerar spawn natural dos cavalos alienígenas
         run: python tools/generate_alien_horse_spawns.py
 
@@ -78,18 +84,6 @@ jobs:
 
       - name: Validar efeitos dos cavalos
         run: python tools/validate_alien_horse_effects.py
-
-      - name: Versionar assets finais gerados
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add BP RP
-          if ! git diff --cached --quiet; then
-            git commit -m "Versiona modelos, entidades e texturas gerados"
-            git push
-          else
-            echo "Assets gerados já estão atualizados."
-          fi
 
       - name: Testes do projeto
         run: |

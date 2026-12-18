@@ -11,5 +11,8 @@ class AlienHorseSpawnTests(unittest.TestCase):
                 data=json.loads((root/"BP/spawn_rules"/(sid+".json")).read_text())["minecraft:spawn_rules"]
                 self.assertEqual(data["description"]["identifier"],"ilha:"+sid)
                 self.assertTrue(data["conditions"][0]["minecraft:spawns_on_surface"]=={})
-                self.assertTrue(data["conditions"][0]["minecraft:biome_filter"])
+                tags = {entry["value"] for entry in data["conditions"][0]["minecraft:biome_filter"]["any_of"]}
+                self.assertTrue(tags)
+                self.assertTrue(tags <= {"plains", "forest"})
+                self.assertEqual(data["conditions"][0]["minecraft:weight"]["default"], 8)
 if __name__=="__main__": unittest.main()
