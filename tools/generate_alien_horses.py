@@ -15,10 +15,14 @@ def chunk(kind, data):
     return struct.pack(">I",len(data))+payload+struct.pack(">I",zlib.crc32(payload)&0xffffffff)
 
 def png(path, colors):
+    if not colors:
+        raise ValueError("A paleta da textura precisa ter ao menos uma cor")
     pixels=[]
     for y in range(64):
         for x in range(64):
-            c=colors[(y//16)*4+(x//16)]
+            # A paleta possui 8 cores, distribuídas/repetidas na grade UV 4x4.
+            palette_index=((y//16)*4+(x//16)) % len(colors)
+            c=colors[palette_index]
             n=((x*11+y*7+(x//16)*3)%11)-5
             pixels.append(tuple(max(0,min(255,v+n)) for v in c)+(255,))
     raw=b"".join(b"\x00"+bytes(v for px in pixels[y*64:(y+1)*64] for v in px) for y in range(64))
