@@ -31,7 +31,7 @@ try {
   }
 } catch (error) { errors.push("JSON da névoa inválido: " + String(error)); }
 
-const ids = ["cinza_pedra","cinza_terra","cinza_grama","cinza_areia","cinza_madeira","cinza_deepslate","cinza_tuff","cinza_basalt","cinza_cascalho","cinza_tijolos_deepslate","cinza_tronco","cinza_pedregulho","cinza_tijolos_pedra","cinza_pedra_musgosa","cinza_folhas","cinza_argila","cinza_neve","cinza_raizes","cinza_fungo","cinza_biolume","cinza_cristal","cristal_luminoso","cristal_portal"];
+const ids = ["cinza_pedra","cinza_terra","cinza_grama","cinza_areia","cinza_madeira","cinza_deepslate","cinza_tuff","cinza_basalt","cinza_cascalho","cinza_tijolos_deepslate","cinza_tronco","cinza_pedregulho","cinza_tijolos_pedra","cinza_pedra_musgosa","cinza_folhas","cinza_argila","cinza_neve","cinza_raizes","cinza_fungo","cinza_biolume","cinza_cristal","cristal_luminoso","cristal_portal","lanterna_biolume"];
 try {
   const atlas = JSON.parse(await readFile("RP/textures/terrain_texture.json", "utf8"));
   const blockFiles = new Set(await readdir("BP/blocks"));
@@ -49,6 +49,12 @@ try {
 
 const fauna = ["lumilu","bolhote","pedrino"];
 const alienHorses = ["cavalo_verdejante","cavalo_violeta","cavalo_rosado"];
+// Attachables without their render controller load as invisible held items.
+try {
+  const itemController = JSON.parse(await readFile("RP/render_controllers/item.render_controllers.json", "utf8"))?.render_controllers;
+  if (!itemController?.["controller.render.item_default"]) errors.push("Render controller dos itens equipáveis ausente.");
+} catch (error) { errors.push("Render controller dos itens equipáveis inválido: " + String(error)); }
+
 for (const id of fauna) {
   try {
     const behavior = JSON.parse(await readFile("BP/entities/" + id + ".json","utf8"))["minecraft:entity"];
@@ -70,6 +76,22 @@ for (const id of fauna) {
 }
 try { await access("RP/render_controllers/fauna.render_controllers.json"); }
 catch { errors.push("Render controller da fauna ausente."); }
+for (const id of alienHorses) {
+  try {
+    const behavior = JSON.parse(await readFile("BP/entities/" + id + ".json", "utf8"))["minecraft:entity"];
+    const client = JSON.parse(await readFile("RP/entity/" + id + ".entity.json", "utf8"))["minecraft:client_entity"];
+    const geometry = JSON.parse(await readFile("RP/models/entity/" + id + ".geo.json", "utf8"))["minecraft:geometry"];
+    if (behavior?.description?.identifier !== "ilha:" + id) errors.push("Entidade cavalo inválida: " + id);
+    if (client?.description?.identifier !== "ilha:" + id) errors.push("Client entity cavalo inválida: " + id);
+    if (client?.description?.render_controllers?.[0] !== "controller.render.ilha_alien_horse") errors.push("Render controller do cavalo ausente: " + id);
+    if (geometry?.[0]?.description?.identifier !== "geometry.ilha." + id) errors.push("Geometria do cavalo ausente: " + id);
+    await access("RP/textures/entity/" + id + ".png");
+    for (const lang of ["pt_BR", "en_US"]) {
+      const text = await readFile("RP/texts/" + lang + ".lang", "utf8");
+      if (!text.includes("item.spawn_egg.entity.ilha:" + id + ".name=")) errors.push("Nome do ovo de spawn ausente (" + lang + "): " + id);
+    }
+  } catch (error) { errors.push("Assets do cavalo incompletos (" + id + "): " + String(error)); }
+}
 try {
  const boss=JSON.parse(await readFile("BP/entities/o_reflexo.json","utf8"))["minecraft:entity"];
  const client=JSON.parse(await readFile("RP/entity/o_reflexo.entity.json","utf8"))["minecraft:client_entity"];
@@ -87,6 +109,14 @@ try {
 
 
 const dimensionItems = ["fibra_raiz_sombria","esporo_bioluminescente","fragmento_cristal_sombrio","fragmento_cristal_luminoso","cristal_de_portal","lanterna_biolume"];
+try {
+  const lanternItem = JSON.parse(await readFile("BP/items/lanterna_biolume.json", "utf8"))["minecraft:item"];
+  const lanternBlock = JSON.parse(await readFile("BP/blocks/lanterna_biolume.json", "utf8"))["minecraft:block"];
+  if (lanternItem?.components?.["minecraft:block_placer"]?.block !== "ilha:lanterna_biolume") errors.push("Lanterna não pode ser colocada como bloco.");
+  if (lanternBlock?.components?.["minecraft:light_emission"] !== 15) errors.push("Lanterna não emite luz máxima.");
+  if (lanternBlock?.components?.["minecraft:material_instances"]?.["*"]?.texture !== "lanterna_biolume") errors.push("Textura do bloco lanterna ausente.");
+  await access("BP/loot_tables/blocks/lanterna_biolume.json");
+} catch (error) { errors.push("Bloco lanterna incompleto: " + String(error)); }
 for (const id of dimensionItems) {
   try {
     const item = JSON.parse(await readFile("BP/items/" + id + ".json","utf8"))["minecraft:item"];
