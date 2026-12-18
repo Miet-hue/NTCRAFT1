@@ -121,5 +121,92 @@ try {
   if (dimension?.description?.identifier !== "ilha:mundo_invertido" || dimension?.components?.["minecraft:generation"]?.generator_type !== "void") errors.push("Dimensão separada do Mundo Invertido inválida.");
 } catch (error) { errors.push("Portal/dimensão não validados: " + String(error)); }
 
+
+// Auditoria abrangente de ícones de inventário, atlas e ovos de spawn.
+function resolveAtlasTexture(entry) {
+  if (typeof entry === "string") return entry;
+  if (typeof entry?.textures === "string") return entry.textures;
+  if (typeof entry?.textures?.path === "string") return entry.textures.path;
+  if (typeof entry?.path === "string") return entry.path;
+  return null;
+}
+
+try {
+  const atlas = JSON.parse(await readFile("RP/textures/item_texture.json", "utf8"));
+  const itemFiles = (await readdir("BP/items")).filter(name => name.endsWith(".json"));
+  const atlasEntries = atlas.texture_data ?? {};
+  for (const file of itemFiles) {
+    try {
+      const item = JSON.parse(await readFile("BP/items/" + file, "utf8"))["minecraft:item"];
+      const identifier = item?.description?.identifier;
+      const iconKey = item?.components?.["minecraft:icon"]?.texture;
+      if (!identifier) errors.push("Item sem identifier: BP/items/" + file);
+      if (!iconKey) {
+        errors.push("Item sem minecraft:icon.texture: BP/items/" + file);
+        continue;
+      }
+      const entry = atlasEntries[iconKey];
+      if (!entry) {
+        errors.push("Ícone não cadastrado no item_texture.json: " + identifier + " -> " + iconKey);
+        continue;
+      }
+      const texture = resolveAtlasTexture(entry);
+      if (!texture) {
+        errors.push("Entrada de atlas sem caminho de textura válido: " + iconKey);
+        continue;
+      }
+      const texturePath = texture.endsWith(".png") ? "RP/" + texture : "RP/" + texture + ".png";
+      try { await access(texturePath); }
+      catch { errors.push("PNG de ícone ausente para " + identifier + ": " + texturePath); }
+    } catch (error) {
+      errors.push("Definição de item inválida (" + file + "): " + String(error));
+    }
+  }
+  for (const [key, entry] of Object.entries(atlasEntries)) {
+    const texture = resolveAtlasTexture(entry);
+    if (!texture) {
+      errors.push("Entrada inválida no atlas de itens: " + key);
+      continue;
+    }
+    const texturePath = texture.endsWith(".png") ? "RP/" + texture : "RP/" + texture + ".png";
+    try { await access(texturePath); }
+    catch { errors.push("Textura referenciada pelo atlas não existe: " + key + " -> " + texturePath); }
+  }
+} catch (error) {
+  errors.push("Atlas de itens ausente ou inválido: " + String(error));
+}
+
+// Entidades spawnáveis precisam declarar as cores do ovo no Resource Pack.
+// O Bedrock gera o ovo a partir dessas cores; não usa PNG individual no atlas.
+try {
+  const entityFiles = (await readdir("BP/entities")).filter(name => name.endsWith(".json"));
+  for (const file of entityFiles) {
+    try {
+      const behavior = JSON.parse(await readFile("BP/entities/" + file, "utf8"))["minecraft:entity"];
+      if (behavior?.description?.is_spawnable !== true) continue;
+      const identifier = behavior.description.identifier;
+      const clientPath = "RP/entity/" + file.replace(/\.json$/, ".entity.json");
+      const client = JSON.parse(await readFile(clientPath, "utf8"))["minecraft:client_entity"];
+      if (client?.description?.identifier !== identifier) {
+        errors.push("Client entity não corresponde à entidade spawnável: " + identifier);
+      }
+      const egg = client?.description?.spawn_egg;
+      if (!egg) {
+        errors.push("Ovo de spawn sem configuração visual: " + identifier);
+        continue;
+      }
+      for (const colorName of ["base_color", "overlay_color"]) {
+        if (typeof egg[colorName] !== "string" || !/^#[0-9A-Fa-f]{6}$/.test(egg[colorName])) {
+          errors.push("Cor " + colorName + " inválida no ovo de spawn: " + identifier);
+        }
+      }
+    } catch (error) {
+      errors.push("Ovo/client entity inválido (" + file + "): " + String(error));
+    }
+  }
+} catch (error) {
+  errors.push("Não foi possível auditar os ovos de spawn: " + String(error));
+}
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 23 blocos da dimensão, 3 espécies domesticáveis, O Reflexo, portal da vila, dimensão separada, 6 itens de mão, 2 receitas e 6 drops estão consistentes.");
