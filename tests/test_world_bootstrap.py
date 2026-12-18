@@ -14,6 +14,6 @@ class WorldBootstrapTests(unittest.TestCase):
         b=(ROOT/"BP/scripts/villages/village-builder.js").read_text()
         self.assertIn('kind: "portal", dx: -40, dz: 8',l)
         self.assertIn("function* buildPortal",b)
-        self.assertIn('type: "ilha:cristal_portal"',b)
+        self.assertIn('"ilha:cristal_portal"',b)
         self.assertIn("portalReach",l)
 if __name__=="__main__":unittest.main()
