@@ -122,6 +122,59 @@ def build_block_section(surface, codes, section_y: int, sea_level: int, block_id
     return section
 
 
+
+def plan_forest_trees(surface, codes, world_x: int, world_z: int, regions: list, sea_level: int):
+    """Return deterministic oak-tree anchors for forest columns, away from village footprints."""
+    trees = []
+    for local_x in range(2, 14):
+        for local_z in range(2, 14):
+            if int(codes[local_x, local_z]) != 3:
+                continue
+            x, z = world_x + local_x, world_z + local_z
+            if any(
+                (x - region["center"]["x"]) ** 2 + (z - region["center"]["z"]) ** 2
+                < (region["radius_blocks"] * 0.78) ** 2
+                for region in regions
+            ):
+                continue
+            # Stable integer hash: no random module and identical output on every build.
+            value = (x * 374761393 + z * 668265263 + 0x51A7) & 0xFFFFFFFF
+            value = ((value ^ (value >> 13)) * 1274126177) & 0xFFFFFFFF
+            value ^= value >> 16
+            if value % 41 != 0:
+                continue
+            ground_y = int(surface[local_x, local_z])
+            if ground_y <= sea_level + 3 or ground_y > sea_level + 55:
+                continue
+            height = 4 + (value % 3)
+            trees.append((local_x, local_z, ground_y, height))
+    return trees
+
+
+def apply_forest_trees(section, section_y: int, trees: list, block_ids: dict):
+    """Stamp compact oak trunks and leaf crowns into one 16³ chunk section."""
+    section_bottom = section_y * 16
+    for local_x, local_z, ground_y, trunk_height in trees:
+        trunk_id = block_ids["oak_log"]
+        leaves_id = block_ids["oak_leaves"]
+        for world_y in range(ground_y + 1, ground_y + trunk_height + 1):
+            local_y = world_y - section_bottom
+            if 0 <= local_y < 16:
+                section[local_x, local_y, local_z] = trunk_id
+        crown_base = ground_y + trunk_height - 1
+        for world_y in range(crown_base, crown_base + 3):
+            local_y = world_y - section_bottom
+            if not 0 <= local_y < 16:
+                continue
+            radius = 1 if world_y == crown_base + 2 else 2
+            for dx in range(-radius, radius + 1):
+                for dz in range(-radius, radius + 1):
+                    x, z = local_x + dx, local_z + dz
+                    if 0 <= x < 16 and 0 <= z < 16:
+                        if section[x, local_y, z] == block_ids["air"]:
+                            section[x, local_y, z] = leaves_id
+    return section
+
 def register_universal_block_palette(
     level, block_names: tuple[str, ...], block_class=None
 ) -> dict[str, int]:
@@ -199,7 +252,7 @@ def write_terrain_to_world(
         level,
         (
             "air", "bedrock", "stone", "dirt", "grass_block",
-            "sand", "water", "snow_block",
+            "sand", "water", "snow_block", "oak_log", "oak_leaves",
         ),
     )
     biome_names = {
@@ -221,6 +274,8 @@ def write_terrain_to_world(
     max_height = int(heights.max())
     min_height = int(heights.min())
     total_chunks = (width // 16) * (length // 16)
+    regions = layout.get("regions", [])
+    trees_written = 0
 
     print(
         f"Iniciando terreno: {width}x{length}; {total_chunks} chunks; "
@@ -241,9 +296,13 @@ def write_terrain_to_world(
                 world_z = origin_z - length // 2 + zi
                 chunk = level.create_chunk(world_x // 16, world_z // 16, DIMENSION)
                 chunk_max = int(surface.max())
+                trees = plan_forest_trees(surface, codes, world_x, world_z, regions, sea_level)
+                trees_written += len(trees)
 
                 for section_y in range(0, chunk_max // 16 + 1):
                     section = build_block_section(surface, codes, section_y, sea_level, block_ids)
+                    if trees:
+                        section = apply_forest_trees(section, section_y, trees, block_ids)
                     chunk.blocks.add_section(section_y, section)
 
                 chunk.biomes.convert_to_2d()
@@ -277,6 +336,7 @@ def write_terrain_to_world(
     return {
         "chunks_scanned": chunks_scanned,
         "chunks_written": chunks_written,
+        "trees_written": trees_written,
         "land_columns": land_columns,
         "height_min": min_height,
         "height_max": max_height,

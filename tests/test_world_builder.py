@@ -95,6 +95,33 @@ class VectorizedSectionTests(unittest.TestCase):
 
 
 
+    def test_forest_tree_plan_is_deterministic_and_respects_village_clearance(self):
+        import numpy as np
+        from tools.build_world import plan_forest_trees
+
+        surface = np.full((16, 16), 75, dtype=np.int16)
+        codes = np.full((16, 16), 3, dtype=np.uint8)
+        first = plan_forest_trees(surface, codes, 0, 0, [], 63)
+        second = plan_forest_trees(surface, codes, 0, 0, [], 63)
+        self.assertEqual(first, second)
+        self.assertGreater(len(first), 0)
+        protected = [{"center": {"x": 9, "z": 6}, "radius_blocks": 10}]
+        cleared = plan_forest_trees(surface, codes, 0, 0, protected, 63)
+        self.assertEqual(cleared, [])
+
+    def test_forest_tree_stamping_adds_trunk_and_leaves(self):
+        import numpy as np
+        from tools.build_world import apply_forest_trees
+
+        ids = {"air": 0, "oak_log": 8, "oak_leaves": 9}
+        section = np.zeros((16, 16, 16), dtype=np.uint32)
+        result = apply_forest_trees(section, 4, [(8, 8, 65, 5)], ids)
+        self.assertTrue(np.any(result == ids["oak_log"]))
+        self.assertTrue(np.any(result == ids["oak_leaves"]))
+        self.assertEqual(result[8, 2, 8], ids["oak_log"])
+
+
+
 class FakeBlock:
     def __init__(self, namespace, base_name):
         self.namespace = namespace
