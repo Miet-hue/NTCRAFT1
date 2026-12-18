@@ -1,0 +1,41 @@
+PASTA DE IMPORTAÇÃO — O REFLEXO
+
+Envie aqui os 27 arquivos de áudio no formato OGG Vorbis.
+
+Nomes obrigatórios:
+- fala_01.ogg
+- fala_02.ogg
+- fala_03.ogg
+- fala_04.ogg
+- fala_05.ogg
+- fala_06.ogg
+- fala_07.ogg
+- fala_08.ogg
+- fala_09.ogg
+- fala_10.ogg
+- fala_11.ogg
+- fala_12.ogg
+- fala_13.ogg
+- fala_14.ogg
+- fala_15.ogg
+- fala_16.ogg
+- fala_17.ogg
+- fala_18.ogg
+- fala_19.ogg
+- fala_20.ogg
+- fala_21.ogg
+- fala_22.ogg
+- fala_23.ogg
+- fala_24.ogg
+- fala_25.ogg
+- fala_26.ogg
+- fala_27.ogg
+
+REGRAS:
+- Coloque os arquivos diretamente nesta pasta.
+- Não crie subpastas.
+- Envie somente os arquivos .ogg individuais; não envie o ZIP nem os WAV.
+- Preserve exatamente os nomes fala_01.ogg até fala_27.ogg.
+- Faça o commit na branch feature/o-reflexo-audio, não na main.
+
+Depois do upload, a integração no Resource Pack e os testes serão feitos separadamente.
