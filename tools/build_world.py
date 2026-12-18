@@ -136,7 +136,8 @@ def plan_forest_trees(surface, codes, world_x: int, world_z: int, regions: list,
     trees = []
     for local_x in range(2, 14):
         for local_z in range(2, 14):
-            if int(codes[local_x, local_z]) != 3:
+            biome = int(codes[local_x, local_z])
+            if biome not in (2, 3):
                 continue
             x, z = world_x + local_x, world_z + local_z
             if any(
@@ -149,12 +150,14 @@ def plan_forest_trees(surface, codes, world_x: int, world_z: int, regions: list,
             value = (x * 374761393 + z * 668265263 + 0x51A7) & 0xFFFFFFFF
             value = ((value ^ (value >> 13)) * 1274126177) & 0xFFFFFFFF
             value ^= value >> 16
-            if value % 41 != 0:
+            # Forests receive denser groves; plains get occasional solitary trees.
+            tree_frequency = 23 if biome == 3 else 137
+            if value % tree_frequency != 0:
                 continue
             ground_y = int(surface[local_x, local_z])
             if ground_y <= sea_level + 3 or ground_y > sea_level + 55:
                 continue
-            height = 4 + (value % 3)
+            height = 5 + (value % 4)
             trees.append((local_x, local_z, ground_y, height))
     return trees
 
@@ -212,12 +215,12 @@ def plan_ground_details(surface, codes, world_x: int, world_z: int,
             value = _stable_detail_hash(x, z)
             if biome in (2, 3):
                 # Open grassland gets more short grass; forest undergrowth is lighter.
-                if value % (23 if biome == 2 else 31) == 0:
+                if value % (13 if biome == 2 else 17) == 0:
                     details.append((local_x, local_z, ground_y, "short_grass" if value & 1 else "fern"))
-                elif value % (101 if biome == 2 else 137) == 0:
+                elif value % (53 if biome == 2 else 67) == 0:
                     flowers = ("dandelion", "poppy", "cornflower", "oxeye_daisy")
                     details.append((local_x, local_z, ground_y, flowers[(value >> 8) % len(flowers)]))
-            elif value % (320 if biome == 4 else 220) == 0:
+            elif value % (155 if biome == 4 else 110) == 0:
                 # Rocky outcrops are restricted to hills and mountain biomes.
                 details.append((local_x, local_z, ground_y,
                                 "boulder" if value & 1 else "mossy_boulder"))
