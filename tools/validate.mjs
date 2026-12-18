@@ -215,6 +215,7 @@ for (const id of fauna) {
     const animations = JSON.parse(await readFile("RP/animations/" + id + ".animation.json", "utf8")).animations;
     const geometry = JSON.parse(await readFile("RP/models/entity/" + id + ".geo.json", "utf8"))["minecraft:geometry"][0];
     const behavior = JSON.parse(await readFile("BP/entities/" + id + ".json", "utf8"))["minecraft:entity"];
+    const spawn = JSON.parse(await readFile("BP/spawn_rules/" + id + ".json", "utf8"))["minecraft:spawn_rules"];
     const client = JSON.parse(await readFile("RP/entity/" + id + ".entity.json", "utf8"))["minecraft:client_entity"];
     const boneNames = new Set(geometry.bones.map(bone => bone.name));
     for (const name of ["look", "blink", "joy"]) {
@@ -243,6 +244,7 @@ for (const id of alienHorses) {
     const animations = JSON.parse(await readFile("RP/animations/" + id + ".animation.json", "utf8")).animations;
     const mount = behavior?.component_groups?.["ilha:mountable"];
     if (behavior?.description?.identifier !== "ilha:" + id) errors.push("Cavalo alienígena inválido: " + id);
+    if (spawn?.description?.identifier !== "ilha:" + id || !spawn?.conditions?.[0]?.["minecraft:biome_filter"]?.length) errors.push("Spawn natural do cavalo inválido: " + id);
     if (!behavior?.components?.["minecraft:tameable"]) errors.push("Domesticação ausente: " + id);
     if (behavior?.events?.["ilha:on_tame"]?.add?.component_groups?.includes("ilha:mountable") !== true) errors.push("Evento não habilita montaria: " + id);
     if (!mount?.["minecraft:rideable"] || !mount?.["minecraft:input_ground_controlled"] || !mount?.["minecraft:behavior.controlled_by_player"]) errors.push("Montaria sem sela/controle incompleta: " + id);
