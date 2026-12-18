@@ -1,6 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { ensureInvertedCave } from "./inverted-cave-builder.js";
 import { CAVE } from "./inverted-cave-layout.js";
+// Nome exibido: Dimensão Vértice. O ID ilha:mundo_invertido é legado técnico e permanece estável.
 // Coordenadas correspondem à boca da mina materializada por village_structures.py.
 const DIMENSION_ID="ilha:mundo_invertido";
 const MINING_GATE={x:460,y:80,z:258};
@@ -26,7 +27,7 @@ export async function enterInvertedWorld(player){
   await world.tickingAreaManager.createTickingArea(areaId,opts);
   await ensureInvertedCave(destination);buildReturnGate(destination);
   player.teleport(CAVE.spawn,{dimension:destination});
-  player.sendMessage("§5[Ilha Viva]§r Você atravessou a fenda. O portal de retorno está marcado na caverna.");
+  player.sendMessage("§5[Ilha Viva]§r Você atravessou a passagem para a Dimensão Vértice. O portal de retorno está marcado na caverna.");
  }catch(e){returnPoints.delete(player.id);player.sendMessage("§c[Ilha Viva]§r Falha ao abrir a passagem: "+String(e));}
  finally{if(world.tickingAreaManager.hasTickingArea(areaId))world.tickingAreaManager.removeTickingArea(areaId);pending.delete(player.id);}
 }
@@ -35,7 +36,7 @@ export function returnFromInvertedWorld(player){
  const saved=returnPoints.get(player.id);
  try{const dim=world.getDimension(saved?.dimensionId??"minecraft:overworld");
  player.teleport(saved?.location??RETURN_FALLBACK,{dimension:dim});returnPoints.delete(player.id);
- player.sendMessage("§a[Ilha Viva]§r Você voltou à mina da Vila Mineiradora.");}
+ player.sendMessage("§a[Ilha Viva]§r Você deixou a Dimensão Vértice e voltou à mina da Vila Mineiradora.");}
  catch(e){player.sendMessage("§c[Ilha Viva]§r Falha no retorno: "+String(e));}
 }
 export function startAutomaticInvertedWorldAccess(){

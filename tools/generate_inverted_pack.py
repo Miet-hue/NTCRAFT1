@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build grayscale custom blocks and PNG textures for Ilha Viva's inverted world."""
+"""Build grayscale custom blocks and PNG textures for Ilha Viva's Dimensão Vértice."""
 from pathlib import Path
 import json
 import random

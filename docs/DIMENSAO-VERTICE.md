@@ -1,14 +1,14 @@
-# Mundo Invertido
+# Dimensão Vértice
 
 ## Acesso e retorno sem comandos
 
-A entrada é um portal físico separado da mina convencional, construído na Vila Mineiradora. A mina continua disponível para mineração normal no Overworld. O Behavior Pack monitora a proximidade do portal e faz a transição automaticamente, sem comandos. Dentro da dimensão, um portal de cristal leva de volta à posição de entrada; se o jogador reconectar, o retorno seguro é a mina da Vila Mineiradora.
+A entrada é um portal físico separado da mina convencional, construído na Vila Mineiradora. A mina continua disponível para mineração normal no Overworld. O Behavior Pack monitora a proximidade do portal e faz a transição automaticamente, sem comandos. Dentro da Dimensão Vértice, um portal de cristal leva de volta à posição de entrada; se o jogador reconectar, o retorno seguro é a mina da Vila Mineiradora.
 
 A progressão não depende de scriptevent, tp, fog ou cheats. A atmosfera é construída com geometria, blocos e iluminação próprios.
 
 ## Dimensão
 
-- Dimensão Bedrock personalizada ilha:mundo_invertido, com geração void.
+- Dimensão Bedrock personalizada **Dimensão Vértice** (ID técnico preservado: `ilha:mundo_invertido`), com geração void.
 - Região explorável de 97 × 97 blocos.
 - Câmara principal, corredores laterais, lago subterrâneo e arena do chefe.
 - Paredes e teto de basalto/deepslate.
