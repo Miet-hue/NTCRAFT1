@@ -33,6 +33,6 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
     villageBootstrapStarted = true;
     void buildVillages(player);
     system.runTimeout(() => { if (player.isValid()) ensureStarterHorses(overworld); }, 40);
-  }, 20);
+  }, 1);
 });
 startAutomaticInvertedWorldAccess();

@@ -334,7 +334,7 @@ try {
 } catch (error) { errors.push("Bootstrap do mundo ausente ou inválido: " + String(error)); }
 try {
   const atlas = JSON.parse(await readFile("RP/textures/item_texture.json", "utf8")).texture_data ?? {};
-  for (const id of alienHorses) {
+  for (const id of [...fauna, ...alienHorses]) {
     const itemId = "ovo_" + id;
     const item = JSON.parse(await readFile("BP/items/" + itemId + ".json", "utf8"))["minecraft:item"];
     if (item?.description?.identifier !== "ilha:" + itemId) errors.push("Ovo de cavalo inválido: " + itemId);

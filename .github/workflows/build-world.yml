@@ -70,7 +70,7 @@ jobs:
       - name: Gerar cavalos alienígenas montáveis
         run: python tools/generate_alien_horses.py
 
-      - name: Gerar ovos de invocação texturizados dos cavalos
+      - name: Gerar ovos texturizados de todas as criaturas
         run: python tools/generate_alien_horse_items.py
 
       - name: Gerar ícones dos pacotes BP e RP
