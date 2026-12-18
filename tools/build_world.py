@@ -653,6 +653,26 @@ def build_world(source_world: Path, output: Path, terrain_file: Path | None = No
         staged = temp_root / "staged"
         shutil.copytree(source_root, staged)
         package_world(staged, output)
+        # Reopen the exact staged world after writing and packaging. ZIP integrity
+        # alone cannot prove that Bedrock's LevelDB can be read.
+        try:
+            import amulet
+        except ImportError as exc:
+            raise SystemExit("Amulet Core ausente para validar o LevelDB final.") from exc
+        verification_level = amulet.load_level(str(staged))
+        try:
+            if DIMENSION not in verification_level.dimensions:
+                raise SystemExit("LevelDB final inválido: dimensão Overworld ausente após reabertura.")
+            for chunk_x, chunk_z in ((-41, 21), (31, 15), (-16, -39), (0, 0)):
+                chunk = verification_level.get_chunk(chunk_x, chunk_z, DIMENSION)
+                if chunk is None:
+                    raise SystemExit(
+                        f"LevelDB final inválido: chunk ({chunk_x}, {chunk_z}) não pôde ser lido."
+                    )
+        except Exception as exc:
+            raise SystemExit(f"Falha ao reabrir/ler o LevelDB do mundo final: {exc}") from exc
+        finally:
+            verification_level.close()
 
     return {"output": str(output), "terrain": terrain_report}
 
