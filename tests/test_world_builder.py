@@ -7,6 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from tools.build_world import (
     build_block_section,
     prepare_source_world,
+    register_universal_block_palette,
     validate_world_dir,
 )
 
@@ -91,6 +92,78 @@ class VectorizedSectionTests(unittest.TestCase):
         self.assertTrue(np.all(section[:, 13:16, :] == ids["water"]))
         self.assertTrue(np.all(section[:, 0:10, :] == ids["stone"]))
         self.assertTrue(np.all(section[:, 10:13, :] == ids["sand"]))
+
+
+
+class FakeBlock:
+    def __init__(self, namespace, base_name):
+        self.namespace = namespace
+        self.base_name = base_name
+
+    def __repr__(self):
+        return f"{self.namespace}:{self.base_name}"
+
+
+class FakeBlockTranslator:
+    def to_universal(self, block):
+        return FakeBlock("universal_minecraft", block.base_name), None, False
+
+    def from_universal(self, block, block_entity=None):
+        return FakeBlock("minecraft", block.base_name), None, False
+
+
+class FakeTranslationManager:
+    def get_version(self, platform, version):
+        if platform != "bedrock" or version != (26, 50, 0):
+            raise AssertionError((platform, version))
+        return type("VersionTranslator", (), {"block": FakeBlockTranslator()})()
+
+
+class FakeBlockPalette:
+    def __init__(self):
+        self.blocks = []
+
+    def get_add_block(self, block):
+        self.blocks.append(block)
+        return len(self.blocks) - 1
+
+
+class FakeBedrockLevel:
+    def __init__(self):
+        self.level_wrapper = type(
+            "Wrapper", (), {"platform": "bedrock", "version": (26, 50, 0)}
+        )()
+        self.translation_manager = FakeTranslationManager()
+        self.block_palette = FakeBlockPalette()
+
+
+class UniversalPaletteTests(unittest.TestCase):
+    def test_registers_only_translated_universal_blocks(self):
+        level = FakeBedrockLevel()
+        names = (
+            "air", "bedrock", "stone", "dirt", "grass_block",
+            "sand", "water", "snow_block",
+        )
+
+        block_ids = register_universal_block_palette(level, names, block_class=FakeBlock)
+
+        self.assertEqual(set(block_ids), set(names))
+        self.assertEqual(len(level.block_palette.blocks), len(names))
+        self.assertTrue(
+            all(block.namespace == "universal_minecraft"
+                for block in level.block_palette.blocks)
+        )
+
+    def test_rejects_non_bedrock_world_before_palette_mutation(self):
+        level = FakeBedrockLevel()
+        level.level_wrapper.platform = "java"
+
+        with self.assertRaisesRegex(RuntimeError, "exige mundo-base Bedrock"):
+            register_universal_block_palette(
+                level, ("stone",), block_class=FakeBlock
+            )
+
+        self.assertEqual(level.block_palette.blocks, [])
 
 
 if __name__ == "__main__":

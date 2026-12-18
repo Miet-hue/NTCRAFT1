@@ -122,6 +122,50 @@ def build_block_section(surface, codes, section_y: int, sea_level: int, block_id
     return section
 
 
+def register_universal_block_palette(
+    level, block_names: tuple[str, ...], block_class=None
+) -> dict[str, int]:
+    """Translate Bedrock blockstates to Amulet's universal palette before registering them."""
+    if block_class is None:
+        from amulet.api.block import Block as block_class
+
+    wrapper = level.level_wrapper
+    platform = wrapper.platform
+    version = wrapper.version
+    if platform != "bedrock":
+        raise RuntimeError(
+            f"O gerador Ilha Viva exige mundo-base Bedrock; plataforma recebida: {platform!r}."
+        )
+
+    translator = level.translation_manager.get_version(platform, version).block
+    block_ids = {}
+    for name in block_names:
+        bedrock_block = block_class("minecraft", name)
+        universal_block, _, _ = translator.to_universal(bedrock_block)
+        if universal_block is None or universal_block.namespace != "universal_minecraft":
+            raise RuntimeError(
+                f"Falha ao converter minecraft:{name} para a paleta universal: "
+                f"{universal_block!r}."
+            )
+
+        # Validate the reverse mapping now, before thousands of chunks are written.
+        bedrock_check, _, _ = translator.from_universal(universal_block)
+        if bedrock_check is None or bedrock_check.namespace != "minecraft":
+            raise RuntimeError(
+                f"Bloco universal {universal_block} não possui tradução Bedrock "
+                f"na versão {version}."
+            )
+
+        block_ids[name] = level.block_palette.get_add_block(universal_block)
+
+    print(
+        f"Paleta universal validada: {len(block_ids)} blocos convertidos "
+        f"para Bedrock {version}.",
+        flush=True,
+    )
+    return block_ids
+
+
 def write_terrain_to_world(
     level,
     terrain_file: Path,
@@ -144,14 +188,13 @@ def write_terrain_to_world(
     if width != int(target["width_blocks"]) or length != int(target["length_blocks"]):
         raise SystemExit("Dimensões do heightfield não correspondem ao contrato do mundo.")
 
-    palette = level.block_palette
-    block_ids = {
-        name: palette.get_add_block(Block("minecraft", name))
-        for name in (
+    block_ids = register_universal_block_palette(
+        level,
+        (
             "air", "bedrock", "stone", "dirt", "grass_block",
-            "sand", "water", "snow_block"
-        )
-    }
+            "sand", "water", "snow_block",
+        ),
+    )
     biome_names = {
         0: "minecraft:deep_ocean",
         1: "minecraft:beach",
