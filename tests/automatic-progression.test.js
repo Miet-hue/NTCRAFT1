@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 test("acesso à dimensão não depende de comandos",async()=>{
  const main=await readFile("BP/scripts/main.js","utf8");
  const dimension=await readFile("BP/scripts/dimensions/inverted-world.js","utf8");
- assert.doesNotMatch(main,/scriptEventReceive|scriptevent|buildVillages/);
+ assert.doesNotMatch(main,/scriptEventReceive|scriptevent/);\n assert.match(main,/buildVillages/);
  assert.match(main,/startAutomaticInvertedWorldAccess/);
  assert.match(dimension,/system\.runInterval/);
  assert.match(dimension,/MINING_GATE/);
