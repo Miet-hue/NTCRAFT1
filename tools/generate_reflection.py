@@ -68,6 +68,18 @@ def generate(root=ROOT):
                 "minecraft:jump.static": {},
                 "minecraft:physics": {},
                 "minecraft:attack": {"damage": 8},
+                "minecraft:teleport": {
+                    "random_teleports": True,
+                    "min_random_teleport_time": 8,
+                    "max_random_teleport_time": 24,
+                    "random_teleport_cube": [20, 12, 20],
+                    "target_distance": 12,
+                    "target_teleport_chance": 0.06,
+                    "light_teleport_chance": 0.02,
+                    "dark_teleport_chance": 0.04,
+                    "teleports_on_projectile_hit": True,
+                    "on_teleport_sound": "teleport"
+                },
                 "minecraft:behavior.float": {"priority": 0},
                 "minecraft:behavior.nearest_attackable_target": {
                     "priority": 1,
@@ -83,6 +95,13 @@ def generate(root=ROOT):
                     "speed_multiplier": 1.15,
                     "track_target": True
                 },
+                "minecraft:behavior.ranged_attack": {
+                    "priority": 3,
+                    "attack_interval_min": 6.0,
+                    "attack_interval_max": 8.0,
+                    "attack_radius": 18.0
+                },
+                "minecraft:shooter": {"def": "minecraft:dragon_fireball"},
                 "minecraft:behavior.random_stroll": {"priority": 7, "speed_multiplier": 0.7},
                 "minecraft:behavior.look_at_player": {"priority": 8, "look_distance": 24},
                 "minecraft:knockback_resistance": {"value": 0.8},

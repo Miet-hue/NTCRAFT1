@@ -20,7 +20,9 @@ function stateFor(entity) {
       generation: 0,
       phase: 0,
       combatCooldown: 0,
-      combatLineIndex: 0
+      combatLineIndex: 0,
+      lastLocation: { x: entity.location.x, y: entity.location.y, z: entity.location.z },
+      teleportCooldown: 0
     };
     states.set(entity.id, state);
   }
@@ -40,7 +42,8 @@ function enqueue(entity, lines, replace = false) {
     state.playing = false;
   }
   for (const line of lines) {
-    if (state.played.has(line.id) && line.trigger !== "taunt") continue;
+    const repeatable = ["taunt", "teleport", "dragon_breath"].includes(line.trigger);
+    if (state.played.has(line.id) && !repeatable) continue;
     state.queue.push(line);
     state.played.add(line.id);
   }
@@ -115,9 +118,22 @@ export function startReflectionAudio() {
   started = true;
 
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+    if (entity.typeId === "minecraft:dragon_fireball") {
+      // O projétil e a nuvem de bafo são nativos do Ender Dragon.
+      system.runTimeout(() => {
+        try {
+          const owner = entity.getComponent("minecraft:projectile")?.owner;
+          if (owner?.typeId === BOSS_TYPE) playReflectionBreathVoice(owner);
+        } catch {
+          // O projétil pode ter sido removido antes da leitura.
+        }
+      }, 1);
+      return;
+    }
     if (entity.typeId !== BOSS_TYPE) return;
     const state = stateFor(entity);
     state.phase = 0;
+    state.lastLocation = { x: entity.location.x, y: entity.location.y, z: entity.location.z };
     enqueue(entity, linesForTrigger("spawn"));
     enqueue(entity, linesForTrigger("spawn_sequence"));
   });
@@ -139,11 +155,28 @@ export function startReflectionAudio() {
   // Provocações espaçadas durante a perseguição; não altera a IA nem os ataques.
   system.runInterval(() => {
     for (const state of states.values()) {
+      const boss = state.entity;
+      try {
+        const current = boss.location;
+        const dx = current.x - state.lastLocation.x;
+        const dy = current.y - state.lastLocation.y;
+        const dz = current.z - state.lastLocation.z;
+        if (state.teleportCooldown > 0) {
+          state.teleportCooldown = Math.max(0, state.teleportCooldown - 20);
+        } else if (dx * dx + dy * dy + dz * dz >= 64) {
+          // Detecta saltos de pelo menos 8 blocos; caminhada normal não aciona a fala.
+          playReflectionTeleportVoice(boss);
+          state.teleportCooldown = 200;
+        }
+        state.lastLocation = { x: current.x, y: current.y, z: current.z };
+      } catch {
+        states.delete(boss.id);
+        continue;
+      }
       if (state.combatCooldown > 0) {
         state.combatCooldown = Math.max(0, state.combatCooldown - 20);
         continue;
       }
-      const boss = state.entity;
       try {
         const nearbyPlayer = world.getAllPlayers().find((player) => {
           if (player.dimension.id !== boss.dimension.id) return false;
