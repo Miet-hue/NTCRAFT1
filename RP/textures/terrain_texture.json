@@ -1,0 +1,65 @@
+{
+  "resource_pack_name": "ilha_viva",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "cinza_pedra": {
+      "textures": "textures/blocks/cinza_pedra"
+    },
+    "cinza_terra": {
+      "textures": "textures/blocks/cinza_terra"
+    },
+    "cinza_areia": {
+      "textures": "textures/blocks/cinza_areia"
+    },
+    "cinza_madeira": {
+      "textures": "textures/blocks/cinza_madeira"
+    },
+    "cinza_deepslate": {
+      "textures": "textures/blocks/cinza_deepslate"
+    },
+    "cinza_tuff": {
+      "textures": "textures/blocks/cinza_tuff"
+    },
+    "cinza_basalt": {
+      "textures": "textures/blocks/cinza_basalt"
+    },
+    "cinza_cascalho": {
+      "textures": "textures/blocks/cinza_cascalho"
+    },
+    "cinza_tijolos_deepslate": {
+      "textures": "textures/blocks/cinza_tijolos_deepslate"
+    },
+    "cinza_tronco": {
+      "textures": "textures/blocks/cinza_tronco"
+    },
+    "cinza_pedregulho": {
+      "textures": "textures/blocks/cinza_pedregulho"
+    },
+    "cinza_tijolos_pedra": {
+      "textures": "textures/blocks/cinza_tijolos_pedra"
+    },
+    "cinza_pedra_musgosa": {
+      "textures": "textures/blocks/cinza_pedra_musgosa"
+    },
+    "cinza_folhas": {
+      "textures": "textures/blocks/cinza_folhas"
+    },
+    "cinza_argila": {
+      "textures": "textures/blocks/cinza_argila"
+    },
+    "cinza_neve": {
+      "textures": "textures/blocks/cinza_neve"
+    },
+    "cinza_grama_topo": {
+      "textures": "textures/blocks/cinza_grama_topo"
+    },
+    "cinza_grama_lateral": {
+      "textures": "textures/blocks/cinza_grama_lateral"
+    },
+    "cinza_tronco_topo": {
+      "textures": "textures/blocks/cinza_tronco_topo"
+    }
+  }
+}
