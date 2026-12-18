@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:cubemap_settings": {
+    "description": {
+      "identifier": "ilha:overworld_sky"
+    },
+    "lighting": {
+      "ambient_light_illuminance": {
+        "0.0": 180,
+        "0.25": 850,
+        "0.5": 1400,
+        "0.75": 850,
+        "1.0": 180
+      },
+      "sky_light_contribution": 1,
+      "directional_light_contribution": 0,
+      "affected_by_atmospheric_scattering": true,
+      "affected_by_volumetric_scattering": 1
+    }
+  }
+}
