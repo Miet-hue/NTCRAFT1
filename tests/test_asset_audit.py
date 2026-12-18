@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import audit_assets  # noqa: E402
 
 # Categorias toleradas temporariamente (nenhuma).
-ALLOWED_CATEGORIES = {"vanilla-override"}
+ALLOWED_CATEGORIES: set[str] = set()
 
 
 class AssetAuditTests(unittest.TestCase):
