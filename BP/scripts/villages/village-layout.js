@@ -88,3 +88,38 @@ export function isVillageRoad(village, x, z) {
   const dz = z - village.center.z;
   return Math.abs(dx) <= 2 || Math.abs(dz) <= 2;
 }
+
+// ---- Ponto de nascimento seguro -------------------------------------------------
+// O chão completo da vila é construído aos poucos (lotes por tick) DEPOIS que o jogador entra.
+// Para ninguém nascer no ar sobre o oceano, uma plataforma pequena é colocada primeiro, em um
+// único tick, e só então o jogador é teleportado para cima dela.
+export const SPAWN_PAD_RADIUS = 4;
+export const SPAWN_HEADROOM = 3;
+export const SPAWN_PROTECTION_TICKS = 600;
+
+export function getSpawnPoint(village = VILLAGES[0]) {
+  return { x: village.center.x + 0.5, y: village.anchorY + 1, z: village.center.z + 0.5 };
+}
+
+export function spawnPadBounds(village = VILLAGES[0]) {
+  const r = SPAWN_PAD_RADIUS + 2;
+  return {
+    from: { x: village.center.x - r, y: village.anchorY - 4, z: village.center.z - r },
+    to: { x: village.center.x + r, y: village.anchorY + SPAWN_HEADROOM + 1, z: village.center.z + r }
+  };
+}
+
+// Mesmos blocos que o chão da vila usará (idempotente com buildPlatform), mais ar livre acima.
+export function* spawnPadOperations(village = VILLAGES[0]) {
+  const { x: cx, z: cz } = village.center;
+  const y = village.anchorY;
+  for (let z = cz - SPAWN_PAD_RADIUS; z <= cz + SPAWN_PAD_RADIUS; z++) {
+    for (let x = cx - SPAWN_PAD_RADIUS; x <= cx + SPAWN_PAD_RADIUS; x++) {
+      for (let depth = 3; depth >= 1; depth--) {
+        yield { x, y: y - depth, z, type: depth === 3 ? village.foundation : "minecraft:stone" };
+      }
+      yield { x, y, z, type: isVillageRoad(village, x, z) ? village.path : village.ground };
+      for (let h = 1; h <= SPAWN_HEADROOM; h++) yield { x, y: y + h, z, type: "minecraft:air" };
+    }
+  }
+}

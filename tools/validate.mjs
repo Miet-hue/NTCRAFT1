@@ -330,6 +330,8 @@ try {
   const main = await readFile("BP/scripts/main.js", "utf8");
   if (!main.includes('import { buildVillages } from "./villages/village-builder.js";')) errors.push("Inicialização das vilas não ligada ao script principal.");
   if (!main.includes("world.setDefaultSpawnLocation(SAFE_SPAWN)") || !main.includes("player.teleport(SAFE_SPAWN")) errors.push("Ponto de nascimento seguro não configurado.");
+  if (!main.includes("prepareSpawnPad") || !main.includes("spawnPadOperations") || !main.includes("protectFromFall")) errors.push("Plataforma e proteção de queda do nascimento não ligadas ao script principal.");
+  if (/y:\s*69\b/.test(main)) errors.push("main.js não deve usar altura fixa (y: 69); use getSpawnPoint().");
   if (!main.includes("dimension.spawnEntity(horse.id, horse.location)")) errors.push("Spawn inicial de cavalos não configurado.");
 } catch (error) { errors.push("Bootstrap do mundo ausente ou inválido: " + String(error)); }
 try {
