@@ -15,7 +15,8 @@ for (const path of [
   "BP/scripts/dimensions/inverted-world.js","BP/scripts/villages/village-layout.js",
   "BP/scripts/villages/village-builder.js","BP/dimensions/mundo_invertido.json",
   "RP/fogs/inverted_world.json","RP/textures/terrain_texture.json","RP/textures/item_texture.json",
-  "RP/texts/languages.json","RP/texts/pt_BR.lang","RP/texts/en_US.lang"
+  "RP/texts/languages.json","RP/texts/pt_BR.lang","RP/texts/en_US.lang",
+  "tools/generate_overworld_sky.py"
 ]) {
   try { await access(path); } catch { errors.push("Arquivo obrigatório ausente: " + path); }
 }
@@ -206,6 +207,37 @@ try {
   }
 } catch (error) {
   errors.push("Não foi possível auditar os ovos de spawn: " + String(error));
+}
+
+// Céu do Overworld: seis faces PNG e configurações opcionais do Vibrant Visuals.
+try {
+  const facePaths = Array.from({ length: 6 }, (_, index) =>
+    "RP/textures/environment/overworld_cubemap/cubemap_" + index + ".png"
+  );
+  for (const path of facePaths) {
+    const png = await readFile(path);
+    if (png.length < 64 || png.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") {
+      errors.push("Face do céu ausente ou não é PNG: " + path);
+      continue;
+    }
+    if (png.readUInt32BE(16) !== 128 || png.readUInt32BE(20) !== 128) {
+      errors.push("Face do céu deve ter 128x128 pixels: " + path);
+    }
+  }
+  const cubemap = JSON.parse(await readFile("RP/cubemaps/ilha_overworld.json", "utf8"))["minecraft:cubemap_settings"];
+  if (cubemap?.description?.identifier !== "ilha:overworld_sky") errors.push("Identificador do cubemap inválido.");
+  const atmosphere = JSON.parse(await readFile("RP/atmospherics/ilha_viva.json", "utf8"))["minecraft:atmosphere_settings"];
+  if (atmosphere?.description?.identifier !== "ilha:fantasy_atmosphere" || !atmosphere?.sky_zenith_color || !atmosphere?.sky_horizon_color) {
+    errors.push("Atmosfera fantasy do Overworld inválida.");
+  }
+  for (const biome of ["plains","forest","stony_peaks","beach","deep_ocean","river"]) {
+    const data = JSON.parse(await readFile("RP/biomes/" + biome + ".client_biome.json", "utf8"))["minecraft:client_biome"];
+    if (data?.description?.identifier !== biome) errors.push("Client biome inválido: " + biome);
+    if (data?.components?.["minecraft:cubemap_identifier"]?.cubemap_identifier !== "ilha:overworld_sky") errors.push("Cubemap não associado ao biome: " + biome);
+    if (!data?.components?.["minecraft:sky_color"]?.sky_color) errors.push("Cor de céu ausente no biome: " + biome);
+  }
+} catch (error) {
+  errors.push("Céu ou atmosfera do Overworld ausente/inválido: " + String(error));
 }
 
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
