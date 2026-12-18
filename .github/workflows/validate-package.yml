@@ -67,6 +67,12 @@ jobs:
       - name: Gerar spawn natural dos cavalos alienígenas
         run: python3 tools/generate_alien_horse_spawns.py
 
+      - name: Instalar ffmpeg para os sons dos cavalos
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Gerar sons exclusivos e partículas luminosas dos cavalos
+        run: python3 tools/generate_alien_horse_effects.py
+
       - name: Gerar O Reflexo e seus assets
         run: python3 tools/generate_reflection.py
 

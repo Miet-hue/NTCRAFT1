@@ -19,6 +19,24 @@
     },
     "lanterna_biolume": {
       "textures": "textures/items/lanterna_biolume"
+    },
+    "ovo_bolhote": {
+      "textures": "textures/items/ovo_bolhote"
+    },
+    "ovo_cavalo_rosado": {
+      "textures": "textures/items/ovo_cavalo_rosado"
+    },
+    "ovo_cavalo_verdejante": {
+      "textures": "textures/items/ovo_cavalo_verdejante"
+    },
+    "ovo_cavalo_violeta": {
+      "textures": "textures/items/ovo_cavalo_violeta"
+    },
+    "ovo_lumilu": {
+      "textures": "textures/items/ovo_lumilu"
+    },
+    "ovo_pedrino": {
+      "textures": "textures/items/ovo_pedrino"
     }
   }
 }
