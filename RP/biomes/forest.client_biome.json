@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:client_biome": {
+    "description": {
+      "identifier": "forest"
+    },
+    "components": {
+      "minecraft:sky_color": {
+        "sky_color": "#78C4EF"
+      },
+      "minecraft:atmosphere_identifier": {
+        "atmosphere_identifier": "ilha:fantasy_atmosphere"
+      },
+      "minecraft:cubemap_identifier": {
+        "cubemap_identifier": "ilha:overworld_sky"
+      },
+      "minecraft:grass_appearance": {
+        "color": "#73BD68"
+      },
+      "minecraft:foliage_appearance": {
+        "color": "#4D9D4D"
+      },
+      "minecraft:water_appearance": {
+        "surface_color": "#3FA6BB"
+      }
+    }
+  }
+}
