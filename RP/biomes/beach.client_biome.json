@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:client_biome": {
+    "description": {
+      "identifier": "beach"
+    },
+    "components": {
+      "minecraft:sky_color": {
+        "sky_color": "#83D2F5"
+      },
+      "minecraft:atmosphere_identifier": {
+        "atmosphere_identifier": "ilha:fantasy_atmosphere"
+      },
+      "minecraft:cubemap_identifier": {
+        "cubemap_identifier": "ilha:overworld_sky"
+      },
+      "minecraft:grass_appearance": {
+        "color": "#A0CD78"
+      },
+      "minecraft:foliage_appearance": {
+        "color": "#8DBD65"
+      },
+      "minecraft:water_appearance": {
+        "surface_color": "#4BBBD0"
+      }
+    }
+  }
+}
