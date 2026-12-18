@@ -1,0 +1,46 @@
+{
+  "format_version": "1.17.30",
+  "animation_controllers": {
+    "controller.animation.ilha_alien_horse.movement": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "animations": [
+            "idle"
+          ],
+          "transitions": [
+            {
+              "running": "query.modified_move_speed > 0.12"
+            },
+            {
+              "moving": "query.modified_move_speed > 0.01"
+            }
+          ]
+        },
+        "moving": {
+          "animations": [
+            "walk"
+          ],
+          "transitions": [
+            {
+              "running": "query.modified_move_speed > 0.12"
+            },
+            {
+              "default": "query.modified_move_speed <= 0.01"
+            }
+          ]
+        },
+        "running": {
+          "animations": [
+            "run"
+          ],
+          "transitions": [
+            {
+              "moving": "query.modified_move_speed <= 0.12"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

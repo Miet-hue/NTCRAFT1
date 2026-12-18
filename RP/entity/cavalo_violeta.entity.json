@@ -1,0 +1,48 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ilha:cavalo_violeta",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/cavalo_violeta"
+      },
+      "geometry": {
+        "default": "geometry.ilha.cavalo_violeta"
+      },
+      "animations": {
+        "movement": "controller.animation.ilha_alien_horse.movement",
+        "idle": "animation.ilha.cavalo_violeta.idle",
+        "walk": "animation.ilha.cavalo_violeta.walk",
+        "run": "animation.ilha.cavalo_violeta.run"
+      },
+      "scripts": {
+        "animate": [
+          "movement"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.ilha_alien_horse"
+      ],
+      "spawn_egg": {
+        "base_color": "#976FDC",
+        "overlay_color": "#C7AEF7"
+      },
+      "sound_effects": {
+        "horse_ambient": "ilha.horse.cavalo_violeta.ambient",
+        "horse_step": "ilha.horse.cavalo_violeta.step",
+        "horse_gallop": "ilha.horse.cavalo_violeta.gallop",
+        "horse_jump": "ilha.horse.cavalo_violeta.jump",
+        "horse_tame": "ilha.horse.cavalo_violeta.tame"
+      },
+      "particle_effects": {
+        "horse_glow": {
+          "effect": "ilha:cavalo_violeta_glow",
+          "locator": "body"
+        }
+      }
+    }
+  }
+}

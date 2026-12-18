@@ -31,3 +31,6 @@ item.ilha:fragmento_cristal_sombrio.name=Fragmento de Cristal Sombrio
 item.ilha:fragmento_cristal_luminoso.name=Fragmento de Cristal Luminoso
 item.ilha:cristal_de_portal.name=Cristal de Portal
 item.ilha:lanterna_biolume.name=Lanterna Bioluminescente
+entity.ilha:cavalo_verdejante.name=Cavalo Verdejante
+entity.ilha:cavalo_violeta.name=Cavalo Violeta
+entity.ilha:cavalo_rosado.name=Cavalo Rosado

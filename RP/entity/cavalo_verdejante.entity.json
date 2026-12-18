@@ -1,0 +1,48 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ilha:cavalo_verdejante",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/cavalo_verdejante"
+      },
+      "geometry": {
+        "default": "geometry.ilha.cavalo_verdejante"
+      },
+      "animations": {
+        "movement": "controller.animation.ilha_alien_horse.movement",
+        "idle": "animation.ilha.cavalo_verdejante.idle",
+        "walk": "animation.ilha.cavalo_verdejante.walk",
+        "run": "animation.ilha.cavalo_verdejante.run"
+      },
+      "scripts": {
+        "animate": [
+          "movement"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.ilha_alien_horse"
+      ],
+      "spawn_egg": {
+        "base_color": "#4BBE7E",
+        "overlay_color": "#93E6A9"
+      },
+      "sound_effects": {
+        "horse_ambient": "ilha.horse.cavalo_verdejante.ambient",
+        "horse_step": "ilha.horse.cavalo_verdejante.step",
+        "horse_gallop": "ilha.horse.cavalo_verdejante.gallop",
+        "horse_jump": "ilha.horse.cavalo_verdejante.jump",
+        "horse_tame": "ilha.horse.cavalo_verdejante.tame"
+      },
+      "particle_effects": {
+        "horse_glow": {
+          "effect": "ilha:cavalo_verdejante_glow",
+          "locator": "body"
+        }
+      }
+    }
+  }
+}

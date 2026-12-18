@@ -123,6 +123,129 @@
             ]
           }
         }
+      },
+      "ilha:cavalo_verdejante": {
+        "volume": 1.0,
+        "pitch": [
+          0.95,
+          1.05
+        ],
+        "events": {
+          "ambient": {
+            "sound": "ilha.horse.cavalo_verdejante.ambient",
+            "volume": 0.75,
+            "pitch": [
+              0.92,
+              1.08
+            ]
+          },
+          "hurt": {
+            "sound": "ilha.horse.cavalo_verdejante.neigh",
+            "volume": 0.8,
+            "pitch": [
+              0.94,
+              1.06
+            ]
+          },
+          "death": {
+            "sound": "ilha.horse.cavalo_verdejante.neigh",
+            "volume": 0.9,
+            "pitch": [
+              0.9,
+              1.0
+            ]
+          },
+          "step": {
+            "sound": "ilha.horse.cavalo_verdejante.step",
+            "volume": 0.65,
+            "pitch": [
+              0.92,
+              1.08
+            ]
+          }
+        }
+      },
+      "ilha:cavalo_violeta": {
+        "volume": 1.0,
+        "pitch": [
+          0.95,
+          1.05
+        ],
+        "events": {
+          "ambient": {
+            "sound": "ilha.horse.cavalo_violeta.ambient",
+            "volume": 0.75,
+            "pitch": [
+              0.92,
+              1.08
+            ]
+          },
+          "hurt": {
+            "sound": "ilha.horse.cavalo_violeta.neigh",
+            "volume": 0.8,
+            "pitch": [
+              0.94,
+              1.06
+            ]
+          },
+          "death": {
+            "sound": "ilha.horse.cavalo_violeta.neigh",
+            "volume": 0.9,
+            "pitch": [
+              0.9,
+              1.0
+            ]
+          },
+          "step": {
+            "sound": "ilha.horse.cavalo_violeta.step",
+            "volume": 0.65,
+            "pitch": [
+              0.92,
+              1.08
+            ]
+          }
+        }
+      },
+      "ilha:cavalo_rosado": {
+        "volume": 1.0,
+        "pitch": [
+          0.95,
+          1.05
+        ],
+        "events": {
+          "ambient": {
+            "sound": "ilha.horse.cavalo_rosado.ambient",
+            "volume": 0.75,
+            "pitch": [
+              0.92,
+              1.08
+            ]
+          },
+          "hurt": {
+            "sound": "ilha.horse.cavalo_rosado.neigh",
+            "volume": 0.8,
+            "pitch": [
+              0.94,
+              1.06
+            ]
+          },
+          "death": {
+            "sound": "ilha.horse.cavalo_rosado.neigh",
+            "volume": 0.9,
+            "pitch": [
+              0.9,
+              1.0
+            ]
+          },
+          "step": {
+            "sound": "ilha.horse.cavalo_rosado.step",
+            "volume": 0.65,
+            "pitch": [
+              0.92,
+              1.08
+            ]
+          }
+        }
       }
     }
   }

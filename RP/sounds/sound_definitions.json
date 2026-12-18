@@ -182,6 +182,228 @@
           "volume": 1.0
         }
       ]
+    },
+    "ilha.horse.cavalo_verdejante.ambient": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_verdejante/ambient1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_verdejante/ambient2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.horse.cavalo_verdejante.neigh": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_verdejante/neigh1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_verdejante/neigh2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.horse.cavalo_verdejante.step": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_verdejante/step1",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_verdejante/step2",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_verdejante/step3",
+          "volume": 0.8
+        }
+      ]
+    },
+    "ilha.horse.cavalo_verdejante.gallop": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_verdejante/gallop1",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_verdejante/gallop2",
+          "volume": 0.8
+        }
+      ]
+    },
+    "ilha.horse.cavalo_verdejante.jump": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_verdejante/jump1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.horse.cavalo_verdejante.tame": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_verdejante/tame1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.horse.cavalo_violeta.ambient": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_violeta/ambient1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_violeta/ambient2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.horse.cavalo_violeta.neigh": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_violeta/neigh1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_violeta/neigh2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.horse.cavalo_violeta.step": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_violeta/step1",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_violeta/step2",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_violeta/step3",
+          "volume": 0.8
+        }
+      ]
+    },
+    "ilha.horse.cavalo_violeta.gallop": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_violeta/gallop1",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_violeta/gallop2",
+          "volume": 0.8
+        }
+      ]
+    },
+    "ilha.horse.cavalo_violeta.jump": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_violeta/jump1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.horse.cavalo_violeta.tame": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_violeta/tame1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.horse.cavalo_rosado.ambient": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_rosado/ambient1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_rosado/ambient2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.horse.cavalo_rosado.neigh": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_rosado/neigh1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_rosado/neigh2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.horse.cavalo_rosado.step": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_rosado/step1",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_rosado/step2",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_rosado/step3",
+          "volume": 0.8
+        }
+      ]
+    },
+    "ilha.horse.cavalo_rosado.gallop": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_rosado/gallop1",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_rosado/gallop2",
+          "volume": 0.8
+        }
+      ]
+    },
+    "ilha.horse.cavalo_rosado.jump": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_rosado/jump1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.horse.cavalo_rosado.tame": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/horses/cavalo_rosado/tame1",
+          "volume": 1.0
+        }
+      ]
     }
   },
   "format_version": "1.14.0"

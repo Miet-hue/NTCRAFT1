@@ -1,0 +1,168 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ilha.cavalo_rosado.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time * 180) * 0.18",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time * 90) * 2",
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(query.anim_time * 180) * 8"
+          ]
+        },
+        "mane": {
+          "rotation": [
+            "math.sin(query.anim_time * 180) * 2",
+            0,
+            0
+          ]
+        }
+      },
+      "particle_effects": [
+        {
+          "effect": "horse_glow",
+          "locator": "body",
+          "time": "0.0"
+        }
+      ],
+      "sound_effects": [
+        {
+          "effect": "horse_ambient",
+          "time": "0.4"
+        }
+      ]
+    },
+    "animation.ilha.cavalo_rosado.walk": {
+      "loop": true,
+      "anim_time_update": "query.modified_distance_moved",
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.sin(query.anim_time * 360)) * 0.25",
+            0
+          ]
+        },
+        "leg_front_left": {
+          "rotation": [
+            "math.cos(query.anim_time * 360) * 28",
+            0,
+            0
+          ]
+        },
+        "leg_back_right": {
+          "rotation": [
+            "math.cos(query.anim_time * 360) * 28",
+            0,
+            0
+          ]
+        },
+        "leg_front_right": {
+          "rotation": [
+            "math.cos(query.anim_time * 360 + 180) * 28",
+            0,
+            0
+          ]
+        },
+        "leg_back_left": {
+          "rotation": [
+            "math.cos(query.anim_time * 360 + 180) * 28",
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(query.anim_time * 180) * 10"
+          ]
+        }
+      },
+      "sound_effects": [
+        {
+          "effect": "horse_step",
+          "time": "0.0"
+        },
+        {
+          "effect": "horse_step",
+          "time": "0.5"
+        }
+      ]
+    },
+    "animation.ilha.cavalo_rosado.run": {
+      "loop": true,
+      "anim_time_update": "query.modified_distance_moved",
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.sin(query.anim_time * 540)) * 0.4",
+            0
+          ]
+        },
+        "leg_front_left": {
+          "rotation": [
+            "math.cos(query.anim_time * 540) * 48",
+            0,
+            0
+          ]
+        },
+        "leg_back_right": {
+          "rotation": [
+            "math.cos(query.anim_time * 540) * 48",
+            0,
+            0
+          ]
+        },
+        "leg_front_right": {
+          "rotation": [
+            "math.cos(query.anim_time * 540 + 180) * 48",
+            0,
+            0
+          ]
+        },
+        "leg_back_left": {
+          "rotation": [
+            "math.cos(query.anim_time * 540 + 180) * 48",
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(query.anim_time * 270) * 15"
+          ]
+        }
+      },
+      "sound_effects": [
+        {
+          "effect": "horse_gallop",
+          "time": "0.0"
+        },
+        {
+          "effect": "horse_gallop",
+          "time": "0.45"
+        }
+      ]
+    }
+  }
+}

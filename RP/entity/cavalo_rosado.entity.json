@@ -1,0 +1,48 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ilha:cavalo_rosado",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/cavalo_rosado"
+      },
+      "geometry": {
+        "default": "geometry.ilha.cavalo_rosado"
+      },
+      "animations": {
+        "movement": "controller.animation.ilha_alien_horse.movement",
+        "idle": "animation.ilha.cavalo_rosado.idle",
+        "walk": "animation.ilha.cavalo_rosado.walk",
+        "run": "animation.ilha.cavalo_rosado.run"
+      },
+      "scripts": {
+        "animate": [
+          "movement"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.ilha_alien_horse"
+      ],
+      "spawn_egg": {
+        "base_color": "#EF89B1",
+        "overlay_color": "#FFBED5"
+      },
+      "sound_effects": {
+        "horse_ambient": "ilha.horse.cavalo_rosado.ambient",
+        "horse_step": "ilha.horse.cavalo_rosado.step",
+        "horse_gallop": "ilha.horse.cavalo_rosado.gallop",
+        "horse_jump": "ilha.horse.cavalo_rosado.jump",
+        "horse_tame": "ilha.horse.cavalo_rosado.tame"
+      },
+      "particle_effects": {
+        "horse_glow": {
+          "effect": "ilha:cavalo_rosado_glow",
+          "locator": "body"
+        }
+      }
+    }
+  }
+}
