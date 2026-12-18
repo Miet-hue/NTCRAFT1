@@ -90,7 +90,16 @@ class DefinitionTests(unittest.TestCase):
                 self.assertEqual(ogg_vorbis_info(data), (1, audio.SAMPLE_RATE))
 
     def test_no_orphan_ogg_files(self):
-        referenced = {RP / (rel + ".ogg") for _, _, _, rel in audio.sound_files()}
+        # Considera todas as definições do RP, inclusive sons adicionados por
+        # geradores independentes (como os cavalos alienígenas).
+        referenced = set()
+        for definition in self.definitions["sound_definitions"].values():
+            for sound in definition.get("sounds", []):
+                entries = sound if isinstance(sound, list) else [sound]
+                for entry in entries:
+                    name = entry.get("name") if isinstance(entry, dict) else entry
+                    if isinstance(name, str):
+                        referenced.add(RP / (name if name.endswith(".ogg") else name + ".ogg"))
         for path in sorted((RP / audio.SOUND_DIR).rglob("*.ogg")):
             self.assertIn(path, referenced, f"arquivo órfão (não está em nenhuma definição): {path}")
 
