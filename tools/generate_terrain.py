@@ -19,14 +19,14 @@ def noise(x,z,scale,seed):
  top=a+(b-a)*tx; bottom=c+(d-c)*tx; return top+(bottom-top)*tz
 def village_influence(x,z,regions):
  best_score,chosen,best_distance_sq=1.0,None,0.0
- for r in regions:
-  cx,cz=r["center"]["x"],r["center"]["z"]; dx,dz=x-cx,z-cz
-  distance_sq=dx*dx+dz*dz; radius=r["radius_blocks"]*1.55
+ for region in regions:
+  cx,cz=region["center"]["x"],region["center"]["z"]; dx,dz=x-cx,z-cz
+  distance_sq=dx*dx+dz*dz; radius=region["radius_blocks"]*1.55
   score=distance_sq/(radius*radius)
-  if score<best_score: best_score,chosen,best_distance_sq=score,r["id"],distance_sq
- if chosen is None:return 0.0,None,float("inf")
+  if score<best_score: best_score,chosen,best_distance_sq=score,region,distance_sq
+ if chosen is None:return 0.0,None,float("inf"),None
  distance=math.sqrt(best_distance_sq)
- return 1.0-smooth(distance/(next(r["radius_blocks"]*1.55 for r in regions if r["id"]==chosen))),chosen,distance
+ return 1.0-smooth(distance/(chosen["radius_blocks"]*1.55)),chosen["id"],distance,chosen
 def ocean_floor_height(coast, sea_level):
  # Shelf transitions continuously from the shoreline into the deep ocean.
  depth = 1.0 + 17.0 * smooth((coast - 1.0) / 0.22)
@@ -43,8 +43,7 @@ def sample_column(x,z,width,length,sea,regions):
  inland=smooth((1.0-coast)/.30); broad=noise(x,z,180.0,31)*5.5; detail=noise(x,z,52.0,47)*2.0
  ridge=max(0.0,noise(x+430,z-270,125.0,59)); north=max(0.0,-z/(length*.5))
  mountain=ridge*north*34.0; hill=max(0.0,noise(x-210,z+90,210.0,71))*13.0
- elevation=sea+2+inland*(5+broad+detail+hill+mountain); influence,region_id,distance=village_influence(x,z,regions)
- region=next((r for r in regions if r["id"]==region_id),None)
+ elevation=sea+2+inland*(5+broad+detail+hill+mountain); influence,region_id,distance,region=village_influence(x,z,regions)
  if region:
   anchor=float(region["anchor_y"])
   if distance<=48.0:
