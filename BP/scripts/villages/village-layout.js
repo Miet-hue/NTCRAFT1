@@ -19,7 +19,8 @@ export const VILLAGES = [
       { id: "casa_pescador_2", kind: "house", dx: 12, dz: -10, width: 7, depth: 7 },
       { id: "casa_pescador_3", kind: "house", dx: -13, dz: 10, width: 7, depth: 7 },
       { id: "mercado_peixes", kind: "market", dx: 12, dz: 10, width: 9, depth: 7 },
-      { id: "farol", kind: "lighthouse", dx: 0, dz: -19, width: 5, depth: 5 }
+      { id: "farol", kind: "lighthouse", dx: 0, dz: -19, width: 5, depth: 5 },
+      { id: "portal_vertice", kind: "portal", dx: -18, dz: -5, width: 5, depth: 1 }
     ],
     dock: true
   },
@@ -123,3 +124,12 @@ export function* spawnPadOperations(village = VILLAGES[0]) {
     }
   }
 }
+
+// ---- Portais para a dimensão Vértice --------------------------------------------
+// O ponto de ativação fica 2 blocos acima do chão, no centro da moldura (ver buildPortal).
+export function portalGate(village, building) {
+  return { x: village.center.x + building.dx, y: village.anchorY + 2, z: village.center.z + building.dz };
+}
+
+export const PORTAL_GATES = VILLAGES.flatMap((village) =>
+  village.buildings.filter((b) => b.kind === "portal").map((b) => ({ villageId: village.id, gate: portalGate(village, b) })));

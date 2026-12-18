@@ -1,9 +1,12 @@
 import { system, world } from "@minecraft/server";
 import { ensureInvertedCave } from "./inverted-cave-builder.js";
 import { CAVE } from "./inverted-cave-layout.js";
+import { PORTAL_GATES } from "../villages/village-layout.js";
 // Coordenadas correspondem à boca da mina materializada por village_structures.py.
 const DIMENSION_ID="ilha:mundo_invertido";
 const MINING_GATE={x:460,y:80,z:258};
+// Todos os portais físicos das vilas (Mineiradora e a vila inicial Pesqueira) ativam a travessia.
+const GATES=[MINING_GATE,...PORTAL_GATES.filter(g=>g.villageId!=="mining_village").map(g=>g.gate)];
 const RETURN_FALLBACK={x:460,y:79,z:266};
 const pending=new Set(),returnPoints=new Map();
 let monitorStarted=false;
@@ -35,14 +38,14 @@ export function returnFromInvertedWorld(player){
  const saved=returnPoints.get(player.id);
  try{const dim=world.getDimension(saved?.dimensionId??"minecraft:overworld");
  player.teleport(saved?.location??RETURN_FALLBACK,{dimension:dim});returnPoints.delete(player.id);
- player.sendMessage("§a[Ilha Viva]§r Você voltou à mina da Vila Mineiradora.");}
+ player.sendMessage("§a[Ilha Viva]§r Você voltou ao mundo principal, ao lado do portal por onde entrou.");}
  catch(e){player.sendMessage("§c[Ilha Viva]§r Falha no retorno: "+String(e));}
 }
 export function startAutomaticInvertedWorldAccess(){
  if(monitorStarted)return;monitorStarted=true;
  system.runInterval(()=>{for(const p of world.getAllPlayers()){
   if(pending.has(p.id))continue;
-  if(p.dimension.id==="minecraft:overworld"&&distanceSq(p.location,MINING_GATE)<=(4.5*4.5))void enterInvertedWorld(p);
+  if(p.dimension.id==="minecraft:overworld"&&GATES.some(g=>distanceSq(p.location,g)<=(4.5*4.5)))void enterInvertedWorld(p);
   else if(p.dimension.id===DIMENSION_ID&&distanceSq(p.location,CAVE.entrance)<=(3*3))returnFromInvertedWorld(p);
  }},10);
 }

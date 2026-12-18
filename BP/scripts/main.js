@@ -71,6 +71,7 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
     protectFromFall(player);
     if (!initialSpawn || villageBootstrapStarted) return;
     villageBootstrapStarted = true;
+    player.sendMessage("§d[Ilha Viva]§r O portal para o Vértice fica na Vila Pesqueira, a oeste do ponto inicial. Aproxime-se dele para atravessar.");
     void buildVillages(player);
     system.runTimeout(() => { if (player.isValid()) ensureStarterHorses(overworld); }, 40);
   }, 1);

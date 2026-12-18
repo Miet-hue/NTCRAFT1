@@ -147,6 +147,9 @@ try {
   if (!villages.includes('"crying_obsidian"') || !villages.includes('"purple_stained_glass"')) errors.push("Portal físico da Vila Mineiradora ausente.");
   if (!villages.includes("portal_x, portal_z = cx - 40, cz + 8") || !villages.includes("Mina convencional permanece na vila")) errors.push("Portal não está separado da mina normal.");
   const access=await readFile("BP/scripts/dimensions/inverted-world.js","utf8");
+  if (!access.includes("GATES.some(") || !access.includes("PORTAL_GATES")) errors.push("Ativação do Vértice não cobre os portais da vila inicial.");
+  const layoutSrc = await readFile("BP/scripts/villages/village-layout.js", "utf8");
+  if (!/id: "portal_vertice", kind: "portal", dx: -18, dz: -5/.test(layoutSrc)) errors.push("Vila inicial sem portal para o Vértice.");
   if (!access.includes("MINING_GATE={x:460,y:80,z:258}")) errors.push("Gatilho de acesso não coincide com o portal físico.");
   if (villages.includes("Reinforced mine mouth with a short supported tunnel")) errors.push("Entrada antiga de túnel ainda está no mundo normal.");
   const dimension=JSON.parse(await readFile("BP/dimensions/mundo_invertido.json","utf8"))["minecraft:dimension"];
