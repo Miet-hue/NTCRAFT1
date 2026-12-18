@@ -5,9 +5,9 @@ import json, struct, zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 SPECIES = [
-    {"id":"cavalo_verdejante","name":"Cavalo Verdejante","colors":[(75,190,126),(37,117,82),(147,230,169),(220,255,220),(28,58,42),(255,238,178),(104,224,151),(18,42,32)],"food":["minecraft:glow_berries","minecraft:apple"],"health":30,"speed":0.30,"jump":0.8},
-    {"id":"cavalo_violeta","name":"Cavalo Violeta","colors":[(151,111,220),(91,65,158),(199,174,247),(239,226,255),(48,34,83),(255,224,186),(190,153,246),(31,22,58)],"food":["minecraft:amethyst_shard","minecraft:glow_berries"],"health":32,"speed":0.31,"jump":0.85},
-    {"id":"cavalo_rosado","name":"Cavalo Rosado","colors":[(239,137,177),(184,76,124),(255,190,213),(255,232,241),(91,39,67),(255,235,181),(255,162,202),(64,25,46)],"food":["minecraft:pink_petals","minecraft:apple"],"health":28,"speed":0.32,"jump":0.82},
+    {"id":"cavalo_verdejante","name":"Cavalo Verdejante","en":"Verdant Alien Horse","colors":[(75,190,126),(37,117,82),(147,230,169),(220,255,220),(28,58,42),(255,238,178),(104,224,151),(18,42,32)],"food":["minecraft:glow_berries","minecraft:apple"],"health":30,"speed":0.30,"jump":0.8},
+    {"id":"cavalo_violeta","name":"Cavalo Violeta","en":"Violet Alien Horse","colors":[(151,111,220),(91,65,158),(199,174,247),(239,226,255),(48,34,83),(255,224,186),(190,153,246),(31,22,58)],"food":["minecraft:amethyst_shard","minecraft:glow_berries"],"health":32,"speed":0.31,"jump":0.85},
+    {"id":"cavalo_rosado","name":"Cavalo Rosado","en":"Rose Alien Horse","colors":[(239,137,177),(184,76,124),(255,190,213),(255,232,241),(91,39,67),(255,235,181),(255,162,202),(64,25,46)],"food":["minecraft:pink_petals","minecraft:apple"],"health":28,"speed":0.32,"jump":0.82},
 ]
 
 def chunk(kind, data):
@@ -118,7 +118,8 @@ def generate(root=ROOT):
         for s in SPECIES:
             key="entity.ilha:"+s["id"]+".name="
             old="\n".join(line for line in old.splitlines() if not line.startswith(key))
-            old += ("\n" if old else "")+key+s["name"]
+            label=s["name"] if lang=="pt_BR.lang" else s["en"]
+            old += ("\n" if old else "")+key+label
         path.write_text(old.rstrip()+"\n",encoding="utf-8")
     return len(SPECIES)
 

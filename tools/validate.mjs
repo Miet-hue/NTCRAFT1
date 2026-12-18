@@ -244,7 +244,7 @@ for (const id of alienHorses) {
     const animations = JSON.parse(await readFile("RP/animations/" + id + ".animation.json", "utf8")).animations;
     const mount = behavior?.component_groups?.["ilha:mountable"];
     if (behavior?.description?.identifier !== "ilha:" + id) errors.push("Cavalo alienígena inválido: " + id);
-    if (spawn?.description?.identifier !== "ilha:" + id || !spawn?.conditions?.[0]?.["minecraft:biome_filter"]?.length) errors.push("Spawn natural do cavalo inválido: " + id);
+    if (spawn?.description?.identifier !== "ilha:" + id || !spawn?.conditions?.[0]?.["minecraft:biome_filter"]?.any_of?.length) errors.push("Spawn natural do cavalo inválido: " + id);
     if (!behavior?.components?.["minecraft:tameable"]) errors.push("Domesticação ausente: " + id);
     if (behavior?.events?.["ilha:on_tame"]?.add?.component_groups?.includes("ilha:mountable") !== true) errors.push("Evento não habilita montaria: " + id);
     if (!mount?.["minecraft:rideable"] || !mount?.["minecraft:input_ground_controlled"] || !mount?.["minecraft:behavior.controlled_by_player"]) errors.push("Montaria sem sela/controle incompleta: " + id);
