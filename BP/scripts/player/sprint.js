@@ -16,7 +16,16 @@ function updatePlayerSprint(player) {
   if (!player.isSprinting) {
     if (isBoosted) {
       try {
-        player.removeEffect(SPRINT_SPEED_EFFECT);
+        const activeEffect = player.getEffect(SPRINT_SPEED_EFFECT);
+        // Só remove o efeito curto que este módulo mantém. Uma poção recebida
+        // durante a corrida tem duração/amplificador diferentes e deve continuar.
+        if (
+          activeEffect &&
+          activeEffect.amplifier === SPRINT_SPEED_AMPLIFIER &&
+          activeEffect.duration <= EFFECT_REFRESH_TICKS
+        ) {
+          player.removeEffect(SPRINT_SPEED_EFFECT);
+        }
       } catch {
         // O jogador pode ter sido descarregado entre as verificações.
       }
@@ -27,6 +36,17 @@ function updatePlayerSprint(player) {
 
   if (isBoosted) {
     try {
+      const activeEffect = player.getEffect(SPRINT_SPEED_EFFECT);
+      if (
+        activeEffect &&
+        (activeEffect.amplifier !== SPRINT_SPEED_AMPLIFIER ||
+          activeEffect.duration > EFFECT_REFRESH_TICKS)
+      ) {
+        // Um efeito externo foi aplicado durante a corrida: deixa de gerenciá-lo.
+        boostedPlayers.delete(id);
+        return;
+      }
+
       player.addEffect(SPRINT_SPEED_EFFECT, EFFECT_REFRESH_TICKS, {
         amplifier: SPRINT_SPEED_AMPLIFIER,
         showParticles: false
