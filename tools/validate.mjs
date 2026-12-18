@@ -47,6 +47,7 @@ try {
 } catch (error) { errors.push("Configuração dos blocos cinzentos inválida: " + String(error)); }
 
 const fauna = ["lumilu","bolhote","pedrino"];
+const alienHorses = ["cavalo_verdejante","cavalo_violeta","cavalo_rosado"];
 for (const id of fauna) {
   try {
     const behavior = JSON.parse(await readFile("BP/entities/" + id + ".json","utf8"))["minecraft:entity"];
@@ -231,6 +232,37 @@ for (const id of fauna) {
     }
   } catch (error) { errors.push("Animações aprimoradas incompletas (" + id + "): " + String(error)); }
 }
+
+
+// Cavalos alienígenas do Overworld: domesticação, montaria sem sela e animações.
+for (const id of alienHorses) {
+  try {
+    const behavior = JSON.parse(await readFile("BP/entities/" + id + ".json", "utf8"))["minecraft:entity"];
+    const client = JSON.parse(await readFile("RP/entity/" + id + ".entity.json", "utf8"))["minecraft:client_entity"];
+    const geometry = JSON.parse(await readFile("RP/models/entity/" + id + ".geo.json", "utf8"))["minecraft:geometry"];
+    const animations = JSON.parse(await readFile("RP/animations/" + id + ".animation.json", "utf8")).animations;
+    const mount = behavior?.component_groups?.["ilha:mountable"];
+    if (behavior?.description?.identifier !== "ilha:" + id) errors.push("Cavalo alienígena inválido: " + id);
+    if (!behavior?.components?.["minecraft:tameable"]) errors.push("Domesticação ausente: " + id);
+    if (behavior?.events?.["ilha:on_tame"]?.add?.component_groups?.includes("ilha:mountable") !== true) errors.push("Evento não habilita montaria: " + id);
+    if (!mount?.["minecraft:rideable"] || !mount?.["minecraft:input_ground_controlled"] || !mount?.["minecraft:behavior.controlled_by_player"]) errors.push("Montaria sem sela/controle incompleta: " + id);
+    if (mount?.["minecraft:rideable"]?.family_types?.includes("player") !== true) errors.push("Assento não aceita jogador: " + id);
+    if (client?.description?.geometry?.default !== "geometry.ilha." + id) errors.push("Geometria do cavalo inválida: " + id);
+    if (geometry?.[0]?.description?.identifier !== "geometry.ilha." + id) errors.push("Modelo do cavalo ausente: " + id);
+    const bones = new Set((geometry?.[0]?.bones ?? []).map(b => b.name));
+    for (const gait of ["idle","walk","run"]) {
+      const animation = animations?.["animation.ilha." + id + "." + gait];
+      if (!animation) { errors.push("Animação ausente (" + id + "): " + gait); continue; }
+      for (const bone of Object.keys(animation.bones ?? {})) if (!bones.has(bone)) errors.push("Animação " + id + "." + gait + " usa osso inexistente: " + bone);
+    }
+    await access("RP/textures/entity/" + id + ".png");
+  } catch (error) { errors.push("Assets do cavalo incompletos (" + id + "): " + String(error)); }
+}
+try {
+  const controller = JSON.parse(await readFile("RP/animation_controllers/alien_horse.animation_controllers.json", "utf8"))["animation_controllers"]?.["controller.animation.ilha_alien_horse.movement"];
+  if (!controller?.states?.default?.animations?.includes("idle") || !controller?.states?.moving?.animations?.includes("walk") || !controller?.states?.running?.animations?.includes("run")) errors.push("Controlador de animação dos cavalos inválido.");
+  await access("RP/render_controllers/alien_horse.render_controllers.json");
+} catch (error) { errors.push("Controladores dos cavalos ausentes ou inválidos: " + String(error)); }
 
 // Sons originais dos mobs alienígenas: definições, arquivos .ogg e mapeamento por evento.
 let soundCount = 0;

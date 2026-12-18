@@ -55,6 +55,12 @@ jobs:
       - name: Aprimorar animações e detalhes dos alienígenas
         run: python3 tools/enhance_alien_mobs.py
 
+      - name: Gerar cavalos alienígenas montáveis
+        run: python3 tools/generate_alien_horses.py
+
+      - name: Gerar spawn natural dos cavalos alienígenas
+        run: python3 tools/generate_alien_horse_spawns.py
+
       - name: Gerar O Reflexo e seus assets
         run: python3 tools/generate_reflection.py
 
