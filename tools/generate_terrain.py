@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Callable
 ROOT=Path(__file__).resolve().parents[1]; LAYOUT=ROOT/"world"/"ilha-viva-world.json"
 MAGIC=b"IVTRN001"; HEADER=struct.Struct("<8sHHhhB"); SAMPLE=struct.Struct("<hB")
-BIOMES={"ocean":0,"beach":1,"plains":2,"forest":3,"hills":4,"mountain":5}
+BIOMES={"ocean":0,"beach":1,"plains":2,"forest":3,"hills":4,"mountain":5,"lake":6}
 def smooth(t):
  t=max(0.0,min(1.0,t)); return t*t*(3.0-2.0*t)
 def lattice(ix,iz,seed):
@@ -34,11 +34,16 @@ def sample_column(x,z,width,length,sea,regions):
  elevation=sea+2+inland*(5+broad+detail+hill+mountain); influence,region_id=village_influence(x,z,regions)
  target=sea+(29 if region_id=="mountain_village" else 17 if region_id=="mining_village" else 5)
  elevation=elevation*(1.0-influence*.42)+target*(influence*.42); height=max(sea+1,min(190,round(elevation)))
- if coast>.88 or height<=sea+3 or (region_id=="fishing_coast" and influence>.15):biome=BIOMES["beach"]
+ if coast>.94 or height<=sea+3 or (region_id=="fishing_coast" and influence>.15):biome=BIOMES["beach"]
  elif region_id=="mountain_village" or height>=sea+34:biome=BIOMES["mountain"]
  elif region_id=="mining_village" or height>=sea+18:biome=BIOMES["hills"]
  elif noise(x,z,95.0,83)>.05:biome=BIOMES["forest"]
  else:biome=BIOMES["plains"]
+ # Inland lake: a real basin below sea level, away from the villages.
+ lake_distance=math.sqrt(((x-120)/42.0)**2+((z+80)/34.0)**2)
+ if lake_distance<1.0 and coast<.78 and influence<.10:
+  depth=5.0+3.0*(1.0-smooth(lake_distance))
+  return int(round(sea-depth)),BIOMES["lake"]
  return height,biome
 def generate(layout,output,preview=None,sample_fn:Callable=sample_column):
  target=layout["target"]; width,length=int(target["width_blocks"]),int(target["length_blocks"])

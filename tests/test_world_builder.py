@@ -36,6 +36,15 @@ class WorldBuilderInputTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 validate_world_dir(root)
 
+    def test_inland_lake_sample_is_below_sea_level(self):
+        from tools.generate_terrain import sample_column
+        layout = __import__("json").loads(
+            (Path(__file__).resolve().parents[1] / "world" / "ilha-viva-world.json").read_text()
+        )
+        height, biome = sample_column(120, -80, 2048, 2048, 63, layout["regions"])
+        self.assertEqual(biome, 6)
+        self.assertLess(height, 63)
+
     def test_extracts_mcworld_with_real_required_paths(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -134,6 +143,20 @@ class VectorizedSectionTests(unittest.TestCase):
         self.assertGreater(len(first), 0)
         protected = [{"center": {"x": 8, "z": 8}, "radius_blocks": 20}]
         self.assertEqual(plan_ground_details(surface, codes, 0, 0, protected, 63), [])
+
+    def test_rock_generation_is_sparse_even_in_mountain_biome(self):
+        import numpy as np
+        from tools.build_world import plan_ground_details
+        surface = np.full((16, 16), 80, dtype=np.int16)
+        codes = np.full((16, 16), 5, dtype=np.uint8)
+        details = plan_ground_details(surface, codes, 0, 0, [], 63)
+        self.assertLess(len(details), 5)
+
+    def test_tree_canopy_height_is_included_in_chunk_range(self):
+        import numpy as np
+        from tools.build_world import required_chunk_max
+        surface = np.full((16, 16), 95, dtype=np.int16)
+        self.assertEqual(required_chunk_max(surface, [(8, 8, 95, 6)], []), 102)
 
     def test_ground_details_restrict_rocks_to_hills_and_mountains(self):
         import numpy as np

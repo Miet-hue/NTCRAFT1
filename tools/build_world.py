@@ -217,7 +217,7 @@ def plan_ground_details(surface, codes, world_x: int, world_z: int,
                 elif value % (101 if biome == 2 else 137) == 0:
                     flowers = ("dandelion", "poppy", "cornflower", "oxeye_daisy")
                     details.append((local_x, local_z, ground_y, flowers[(value >> 8) % len(flowers)]))
-            elif value % (79 if biome == 4 else 47) == 0:
+            elif value % (320 if biome == 4 else 220) == 0:
                 # Rocky outcrops are restricted to hills and mountain biomes.
                 details.append((local_x, local_z, ground_y,
                                 "boulder" if value & 1 else "mossy_boulder"))
@@ -238,12 +238,14 @@ def apply_ground_details(section, section_y: int, details: list, block_ids: dict
             continue
 
         stone_id = block_ids["andesite"] if kind == "boulder" else block_ids["mossy_cobblestone"]
-        # Small 3–5 block clusters, kept within this chunk to avoid cross-chunk edits.
-        offsets = ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1))
-        for dx, dz in offsets:
-            x, z = local_x + dx, local_z + dz
-            if 0 <= x < 16 and 0 <= z < 16 and section[x, local_y, z] == block_ids["air"]:
-                section[x, local_y, z] = stone_id
+        # Sparse outcrops: one main block and at most one deterministic neighbor.
+        section[local_x, local_y, local_z] = stone_id
+        if (_stable_detail_hash(local_x + section_y * 17, local_z + section_y * 31) % 4) == 0:
+            for dx, dz in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+                x, z = local_x + dx, local_z + dz
+                if 0 <= x < 16 and 0 <= z < 16 and section[x, local_y, z] == block_ids["air"]:
+                    section[x, local_y, z] = stone_id
+                    break
     return section
 
 def register_universal_block_palette(
@@ -297,6 +299,15 @@ def register_universal_block_palette(
     return block_ids
 
 
+def required_chunk_max(surface, trees: list, village_blocks: list) -> int:
+    """Return the highest Y that must be materialized, including tree crowns."""
+    return max(
+        int(surface.max()),
+        max((ground_y + trunk_height + 1 for _, _, ground_y, trunk_height in trees), default=0),
+        max((placement[1] for placement in village_blocks), default=0),
+    )
+
+
 def write_terrain_to_world(
     level,
     terrain_file: Path,
@@ -336,6 +347,7 @@ def write_terrain_to_world(
         3: "minecraft:forest",
         4: "minecraft:plains",
         5: "minecraft:stony_peaks",
+        6: "minecraft:river",
     }
     biome_ids = {
         code: level.biome_palette.get_add_biome(name)
@@ -369,13 +381,14 @@ def write_terrain_to_world(
 
             chunk_key = ((origin_x - width // 2 + xi) // 16, (origin_z - length // 2 + zi) // 16)
             chunk_village_blocks = village_blocks.get(chunk_key, [])
-            if bool(land_mask.any()) or chunk_village_blocks:
+            lake_mask = codes == 6
+            if bool(land_mask.any()) or bool(lake_mask.any()) or chunk_village_blocks:
                 land_columns += int(land_mask.sum())
                 world_x = origin_x - width // 2 + xi
                 world_z = origin_z - length // 2 + zi
                 chunk = level.create_chunk(world_x // 16, world_z // 16, DIMENSION)
-                chunk_max = max(int(surface.max()), max((p[1] for p in chunk_village_blocks), default=0))
                 trees = plan_forest_trees(surface, codes, world_x, world_z, regions, sea_level)
+                chunk_max = required_chunk_max(surface, trees, chunk_village_blocks)
                 details = plan_ground_details(surface, codes, world_x, world_z, regions, sea_level)
                 trees_written += len(trees)
                 village_blocks_written += len(chunk_village_blocks)
