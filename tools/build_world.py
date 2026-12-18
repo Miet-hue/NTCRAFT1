@@ -23,6 +23,7 @@ HEADER = struct.Struct("<8sHHhhB")
 SAMPLE_DTYPE = [("height", "<i2"), ("biome", "u1")]
 MAGIC = b"IVTRN001"
 from tools.village_structures import plan_village_blocks
+from tools.nature_landmarks import plan_nature_landmark_blocks
 DIMENSION = "minecraft:overworld"
 
 
@@ -341,6 +342,9 @@ def write_terrain_to_world(
 
     regions = layout.get("regions", [])
     village_blocks = plan_village_blocks(regions)
+    landmark_blocks, landmark_locations = plan_nature_landmark_blocks(
+        heights, biome_codes, origin_x, origin_z, regions, sea_level
+    )
     terrain_block_names = (
         "air", "bedrock", "stone", "dirt", "grass_block",
         "sand", "water", "snow_block", "oak_log", "oak_leaves", "short_grass", "fern", "dandelion", "poppy",
@@ -349,7 +353,14 @@ def write_terrain_to_world(
     # Register every material placed by village structures. This prevents a
     # missing palette key from aborting the chunk build after hours of work.
     village_block_names = required_village_block_names(regions)
-    block_names = tuple(dict.fromkeys((*terrain_block_names, *village_block_names)))
+    landmark_block_names = tuple(sorted({
+        block_name
+        for placements in landmark_blocks.values()
+        for _, _, _, block_name in placements
+    }))
+    block_names = tuple(dict.fromkeys((
+        *terrain_block_names, *village_block_names, *landmark_block_names
+    )))
     block_ids = register_universal_block_palette(level, block_names)
     biome_names = {
         0: "minecraft:deep_ocean",
@@ -374,6 +385,7 @@ def write_terrain_to_world(
     trees_written = 0
     ground_details_written = 0
     village_blocks_written = 0
+    landmark_blocks_written = 0
 
     print(
         f"Iniciando terreno: {width}x{length}; {total_chunks} chunks; "
@@ -390,17 +402,20 @@ def write_terrain_to_world(
 
             chunk_key = ((origin_x - width // 2 + xi) // 16, (origin_z - length // 2 + zi) // 16)
             chunk_village_blocks = village_blocks.get(chunk_key, [])
+            chunk_landmark_blocks = landmark_blocks.get(chunk_key, [])
+            chunk_structure_blocks = chunk_village_blocks + chunk_landmark_blocks
             lake_mask = codes == 6
-            if bool(land_mask.any()) or bool(lake_mask.any()) or chunk_village_blocks:
+            if bool(land_mask.any()) or bool(lake_mask.any()) or chunk_structure_blocks:
                 land_columns += int(land_mask.sum())
                 world_x = origin_x - width // 2 + xi
                 world_z = origin_z - length // 2 + zi
                 chunk = level.create_chunk(world_x // 16, world_z // 16, DIMENSION)
                 trees = plan_forest_trees(surface, codes, world_x, world_z, regions, sea_level)
-                chunk_max = required_chunk_max(surface, trees, chunk_village_blocks)
+                chunk_max = required_chunk_max(surface, trees, chunk_structure_blocks)
                 details = plan_ground_details(surface, codes, world_x, world_z, regions, sea_level)
                 trees_written += len(trees)
                 village_blocks_written += len(chunk_village_blocks)
+                landmark_blocks_written += len(chunk_landmark_blocks)
                 ground_details_written += len(details)
 
                 for section_y in range(0, chunk_max // 16 + 1):
@@ -410,7 +425,7 @@ def write_terrain_to_world(
                     if details:
                         section = apply_ground_details(section, section_y, details, block_ids)
                     section_bottom = section_y * 16
-                    for bx, by, bz, block_name in chunk_village_blocks:
+                    for bx, by, bz, block_name in chunk_structure_blocks:
                         local_x, local_z, local_y = bx - world_x, bz - world_z, by - section_bottom
                         if 0 <= local_x < 16 and 0 <= local_z < 16 and 0 <= local_y < 16:
                             section[local_x, local_y, local_z] = block_ids[block_name]
@@ -450,6 +465,8 @@ def write_terrain_to_world(
         "trees_written": trees_written,
         "ground_details_written": ground_details_written,
         "village_blocks_written": village_blocks_written,
+        "landmark_blocks_written": landmark_blocks_written,
+        "landmarks": {name: {"x": pos[0], "z": pos[1], "y": pos[2]} for name, pos in landmark_locations.items()},
         "land_columns": land_columns,
         "height_min": min_height,
         "height_max": max_height,
