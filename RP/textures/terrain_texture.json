@@ -78,6 +78,9 @@
     },
     "cristal_portal": {
       "textures": "textures/blocks/cristal_portal"
+    },
+    "lanterna_biolume": {
+      "textures": "textures/items/lanterna_biolume"
     }
   }
 }

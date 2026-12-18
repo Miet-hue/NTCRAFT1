@@ -34,3 +34,4 @@ item.ilha:lanterna_biolume.name=Lanterna Bioluminescente
 entity.ilha:cavalo_verdejante.name=Cavalo Verdejante
 entity.ilha:cavalo_violeta.name=Cavalo Violeta
 entity.ilha:cavalo_rosado.name=Cavalo Rosado
+item.spawn_egg.entity.ilha:cavalo_rosado.name=Cavalo Rosado

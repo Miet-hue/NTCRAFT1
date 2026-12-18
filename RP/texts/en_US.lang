@@ -34,3 +34,4 @@ item.ilha:lanterna_biolume.name=Lanterna Biolume
 entity.ilha:cavalo_verdejante.name=Verdant Alien Horse
 entity.ilha:cavalo_violeta.name=Violet Alien Horse
 entity.ilha:cavalo_rosado.name=Rose Alien Horse
+item.spawn_egg.entity.ilha:cavalo_rosado.name=Rose Alien Horse
