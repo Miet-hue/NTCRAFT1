@@ -1,0 +1,24 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ilha:o_reflexo",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/o_reflexo"
+      },
+      "geometry": {
+        "default": "geometry.ilha.o_reflexo"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#21172F",
+        "overlay_color": "#A77AD5"
+      }
+    }
+  }
+}

@@ -60,6 +60,24 @@
     },
     "cinza_tronco_topo": {
       "textures": "textures/blocks/cinza_tronco_topo"
+    },
+    "cinza_raizes": {
+      "textures": "textures/blocks/cinza_raizes"
+    },
+    "cinza_fungo": {
+      "textures": "textures/blocks/cinza_fungo"
+    },
+    "cinza_biolume": {
+      "textures": "textures/blocks/cinza_biolume"
+    },
+    "cinza_cristal": {
+      "textures": "textures/blocks/cinza_cristal"
+    },
+    "cristal_luminoso": {
+      "textures": "textures/blocks/cristal_luminoso"
+    },
+    "cristal_portal": {
+      "textures": "textures/blocks/cristal_portal"
     }
   }
 }

@@ -61,7 +61,44 @@
       "minecraft:behavior.random_look_around": {
         "priority": 8
       },
-      "minecraft:nameable": {}
+      "minecraft:nameable": {},
+      "minecraft:tameable": {
+        "probability": 0.35,
+        "tame_items": [
+          "minecraft:glow_berries",
+          "minecraft:apple"
+        ],
+        "tame_event": {
+          "event": "ilha:on_tame",
+          "target": "self"
+        }
+      }
+    },
+    "events": {
+      "ilha:on_tame": {
+        "add": {
+          "component_groups": [
+            "ilha:tamed"
+          ]
+        }
+      }
+    },
+    "component_groups": {
+      "ilha:tamed": {
+        "minecraft:is_tamed": {},
+        "minecraft:behavior.follow_owner": {
+          "priority": 4,
+          "speed_multiplier": 1.15,
+          "start_distance": 8,
+          "stop_distance": 2
+        },
+        "minecraft:behavior.owner_hurt_by_target": {
+          "priority": 1
+        },
+        "minecraft:behavior.owner_hurt_target": {
+          "priority": 2
+        }
+      }
     }
   }
 }
