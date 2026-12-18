@@ -18,12 +18,15 @@ def noise(x,z,scale,seed):
  a,b=lattice(ix,iz,seed),lattice(ix+1,iz,seed); c,d=lattice(ix,iz+1,seed),lattice(ix+1,iz+1,seed)
  top=a+(b-a)*tx; bottom=c+(d-c)*tx; return top+(bottom-top)*tz
 def village_influence(x,z,regions):
- best,chosen=0.0,None
+ best_score,chosen,best_distance_sq=1.0,None,0.0
  for r in regions:
-  cx,cz=r["center"]["x"],r["center"]["z"]; distance=math.hypot(x-cx,z-cz)
-  influence=1.0-smooth(distance/(r["radius_blocks"]*1.55))
-  if influence>best: best,chosen=influence,r["id"]
- return best,chosen
+  cx,cz=r["center"]["x"],r["center"]["z"]; dx,dz=x-cx,z-cz
+  distance_sq=dx*dx+dz*dz; radius=r["radius_blocks"]*1.55
+  score=distance_sq/(radius*radius)
+  if score<best_score: best_score,chosen,best_distance_sq=score,r["id"],distance_sq
+ if chosen is None:return 0.0,None,float("inf")
+ distance=math.sqrt(best_distance_sq)
+ return 1.0-smooth(distance/(next(r["radius_blocks"]*1.55 for r in regions if r["id"]==chosen))),chosen,distance
 def ocean_floor_height(coast, sea_level):
  # Shelf transitions continuously from the shoreline into the deep ocean.
  depth = 1.0 + 17.0 * smooth((coast - 1.0) / 0.22)
@@ -31,19 +34,18 @@ def ocean_floor_height(coast, sea_level):
 def sample_column(x,z,width,length,sea,regions):
  nx,nz=x/(width*.47),z/(length*.46); radial=math.sqrt(nx*nx+nz*nz)
  coast=radial+noise(x,z,115.0,11)*.035+noise(x,z,37.0,23)*.012
- nearest = min(regions, key=lambda r: math.hypot(x-r["center"]["x"], z-r["center"]["z"]), default=None)
- nearest_distance = math.hypot(x-nearest["center"]["x"], z-nearest["center"]["z"]) if nearest else float("inf")
- # Never cut off a village pad at the shoreline; ocean columns outside the pad
- # use a gradual underwater shelf instead of the old 12-block vertical cliff.
- if coast>1.0 and nearest_distance>48.0:
-  return ocean_floor_height(coast, sea),BIOMES["ocean"]
+ # Only test village pads on ocean-side samples; ordinary columns avoid extra square roots.
+ if coast>1.0:
+  inside_village_pad=any((x-r["center"]["x"])**2+(z-r["center"]["z"])**2<=48.0**2 for r in regions)
+  # Ocean columns outside a village pad use a gradual underwater shelf.
+  if not inside_village_pad:
+   return ocean_floor_height(coast, sea),BIOMES["ocean"]
  inland=smooth((1.0-coast)/.30); broad=noise(x,z,180.0,31)*5.5; detail=noise(x,z,52.0,47)*2.0
  ridge=max(0.0,noise(x+430,z-270,125.0,59)); north=max(0.0,-z/(length*.5))
  mountain=ridge*north*34.0; hill=max(0.0,noise(x-210,z+90,210.0,71))*13.0
- elevation=sea+2+inland*(5+broad+detail+hill+mountain); influence,region_id=village_influence(x,z,regions)
+ elevation=sea+2+inland*(5+broad+detail+hill+mountain); influence,region_id,distance=village_influence(x,z,regions)
  region=next((r for r in regions if r["id"]==region_id),None)
  if region:
-  distance=math.hypot(x-region["center"]["x"],z-region["center"]["z"])
   anchor=float(region["anchor_y"])
   if distance<=48.0:
    elevation=anchor
