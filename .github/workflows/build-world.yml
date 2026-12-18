@@ -99,6 +99,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Ilha-Viva-mcaddon
-          path: dist/Ilha-Viva.mcaddon
+          path: dist/IlhaViva.mcaddon
           if-no-files-found: error
           retention-days: 30
