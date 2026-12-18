@@ -1,0 +1,188 @@
+{
+  "sound_definitions": {
+    "ilha.mob.lumilu.ambient": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/lumilu/ambient1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/lumilu/ambient2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.lumilu.hurt": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/lumilu/hurt1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/lumilu/hurt2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.lumilu.death": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/lumilu/death1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.lumilu.step": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/lumilu/step1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/lumilu/step2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/lumilu/step3",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.lumilu.happy": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/lumilu/happy1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.bolhote.ambient": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/bolhote/ambient1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/bolhote/ambient2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.bolhote.hurt": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/bolhote/hurt1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/bolhote/hurt2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.bolhote.death": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/bolhote/death1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.bolhote.step": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/bolhote/step1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/bolhote/step2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/bolhote/step3",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.bolhote.happy": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/bolhote/happy1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.pedrino.ambient": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/pedrino/ambient1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/pedrino/ambient2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.pedrino.hurt": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/pedrino/hurt1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/pedrino/hurt2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.pedrino.death": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/pedrino/death1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.pedrino.step": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/pedrino/step1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/pedrino/step2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/ilha/pedrino/step3",
+          "volume": 1.0
+        }
+      ]
+    },
+    "ilha.mob.pedrino.happy": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/mob/ilha/pedrino/happy1",
+          "volume": 1.0
+        }
+      ]
+    }
+  },
+  "format_version": "1.14.0"
+}

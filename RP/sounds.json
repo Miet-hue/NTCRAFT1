@@ -1,0 +1,129 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "ilha:lumilu": {
+        "volume": 1.0,
+        "pitch": [
+          0.95,
+          1.05
+        ],
+        "events": {
+          "ambient": {
+            "sound": "ilha.mob.lumilu.ambient",
+            "volume": 0.85,
+            "pitch": [
+              0.94,
+              1.08
+            ]
+          },
+          "hurt": {
+            "sound": "ilha.mob.lumilu.hurt",
+            "volume": 1.0,
+            "pitch": [
+              0.95,
+              1.06
+            ]
+          },
+          "death": {
+            "sound": "ilha.mob.lumilu.death",
+            "volume": 1.0,
+            "pitch": [
+              0.97,
+              1.03
+            ]
+          },
+          "step": {
+            "sound": "ilha.mob.lumilu.step",
+            "volume": 0.55,
+            "pitch": [
+              0.92,
+              1.1
+            ]
+          }
+        }
+      },
+      "ilha:bolhote": {
+        "volume": 1.0,
+        "pitch": [
+          0.95,
+          1.05
+        ],
+        "events": {
+          "ambient": {
+            "sound": "ilha.mob.bolhote.ambient",
+            "volume": 0.85,
+            "pitch": [
+              0.94,
+              1.08
+            ]
+          },
+          "hurt": {
+            "sound": "ilha.mob.bolhote.hurt",
+            "volume": 1.0,
+            "pitch": [
+              0.95,
+              1.06
+            ]
+          },
+          "death": {
+            "sound": "ilha.mob.bolhote.death",
+            "volume": 1.0,
+            "pitch": [
+              0.97,
+              1.03
+            ]
+          },
+          "step": {
+            "sound": "ilha.mob.bolhote.step",
+            "volume": 0.55,
+            "pitch": [
+              0.92,
+              1.1
+            ]
+          }
+        }
+      },
+      "ilha:pedrino": {
+        "volume": 1.0,
+        "pitch": [
+          0.95,
+          1.05
+        ],
+        "events": {
+          "ambient": {
+            "sound": "ilha.mob.pedrino.ambient",
+            "volume": 0.85,
+            "pitch": [
+              0.94,
+              1.08
+            ]
+          },
+          "hurt": {
+            "sound": "ilha.mob.pedrino.hurt",
+            "volume": 1.0,
+            "pitch": [
+              0.95,
+              1.06
+            ]
+          },
+          "death": {
+            "sound": "ilha.mob.pedrino.death",
+            "volume": 1.0,
+            "pitch": [
+              0.97,
+              1.03
+            ]
+          },
+          "step": {
+            "sound": "ilha.mob.pedrino.step",
+            "volume": 0.55,
+            "pitch": [
+              0.92,
+              1.1
+            ]
+          }
+        }
+      }
+    }
+  }
+}

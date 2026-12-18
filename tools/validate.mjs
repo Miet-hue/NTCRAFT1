@@ -208,5 +208,28 @@ try {
   errors.push("Não foi possível auditar os ovos de spawn: " + String(error));
 }
 
+// Sons originais dos mobs alienígenas: definições, arquivos .ogg e mapeamento por evento.
+let soundCount = 0;
+try {
+  const definitions = JSON.parse(await readFile("RP/sounds/sound_definitions.json", "utf8")).sound_definitions ?? {};
+  const mapped = JSON.parse(await readFile("RP/sounds.json", "utf8")).entity_sounds?.entities ?? {};
+  for (const [name, definition] of Object.entries(definitions)) {
+    if (!name.startsWith("ilha.mob.")) continue; // "ilha.o_reflexo.*" pertence à branch do chefe
+    if (!definition.sounds?.length) errors.push("Definição de som sem arquivos: " + name);
+    for (const sound of definition.sounds ?? []) {
+      try { await access("RP/" + sound.name + ".ogg"); soundCount++; }
+      catch { errors.push("Arquivo de som ausente: " + sound.name + ".ogg (" + name + ")"); }
+    }
+  }
+  for (const id of fauna) {
+    const events = mapped["ilha:" + id]?.events;
+    if (!events) { errors.push("Sons não mapeados em RP/sounds.json: " + id); continue; }
+    for (const event of ["ambient", "hurt", "death", "step"]) {
+      const sound = events[event]?.sound;
+      if (!sound || !definitions[sound]) errors.push("Evento de som sem definição (" + id + "/" + event + "): " + sound);
+    }
+  }
+} catch (error) { errors.push("Sons dos alienígenas ausentes ou inválidos: " + String(error)); }
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 23 blocos da dimensão, 3 espécies domesticáveis, O Reflexo, portal da vila, dimensão separada, 6 itens de mão, 2 receitas e 6 drops estão consistentes.");
+console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 23 blocos da dimensão, 3 espécies domesticáveis, O Reflexo, portal da vila, dimensão separada, 6 itens de mão, 2 receitas, 6 drops e " + soundCount + " arquivos de som dos alienígenas estão consistentes.");
