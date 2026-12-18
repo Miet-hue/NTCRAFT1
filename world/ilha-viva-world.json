@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "name": "Ilha Viva",
+  "description": "Mundo de sobrevivência e exploração com três vilas distintas e uma dimensão alternativa.",
+  "target": {
+    "platform": "Minecraft Bedrock",
+    "delivery": "mcworld",
+    "width_blocks": 2048,
+    "length_blocks": 2048,
+    "origin": { "x": 0, "z": 0 },
+    "sea_level": 63
+  },
+  "regions": [
+    {
+      "id": "fishing_coast",
+      "name": "Vila Pesqueira",
+      "center": { "x": -650, "z": 350 },
+      "anchor_y": 68,
+      "radius_blocks": 190,
+      "terrain": "coastal",
+      "style": "madeira clara, areia, telhados azul-petróleo",
+      "features": ["harbor", "docks", "boats", "fish_market", "lighthouse", "residential_houses"]
+    },
+    {
+      "id": "mining_village",
+      "name": "Vila Mineiradora",
+      "center": { "x": 500, "z": 250 },
+      "anchor_y": 78,
+      "radius_blocks": 180,
+      "terrain": "hills",
+      "style": "pedra, madeira escura, telhados de cobre",
+      "features": ["mine_entrances", "inverted_world_portal", "ore_depot", "smeltery", "market", "residential_houses"]
+    },
+    {
+      "id": "mountain_village",
+      "name": "Vila Montanhosa",
+      "center": { "x": -250, "z": -620 },
+      "anchor_y": 94,
+      "radius_blocks": 210,
+      "terrain": "mountain",
+      "style": "pedra de montanha, abeto, telhados de ardósia",
+      "features": ["mountain_mines", "lookout", "residential_houses"]
+    }
+  ],
+  "exploration_zones": [
+    { "id": "central_wilderness", "name": "Mata Central", "center": { "x": 0, "z": 0 }, "radius_blocks": 330 },
+    { "id": "inverted_world", "name": "Mundo Invertido", "access": "mountain_village.mines", "generation": "custom_dimension_or_supported_alternative" }
+  ],
+  "implementation_notes": [
+    "As coordenadas e anchor_y definem o contrato de implantação das estruturas, não comprovam que o terreno final já foi gravado em chunks.",
+    "A primeira construção das vilas usa plataformas estruturais niveladas; a integração com o relevo definitivo será feita quando o mundo Bedrock final for materializado.",
+    "Construir cada vila em lotes limitados e em sequência, mantendo as três áreas separadas.",
+    "O montador .mcworld exige um mundo-base Bedrock real exportado; não fabricar level.dat ou LevelDB.",
+    "A dimensão alternativa permanece sujeita à validação de compatibilidade no Android."
+  ]
+}

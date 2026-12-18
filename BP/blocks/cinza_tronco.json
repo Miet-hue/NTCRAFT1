@@ -1,0 +1,43 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ilha:cinza_tronco"
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "up": {
+          "texture": "cinza_tronco_topo",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "cinza_tronco_topo",
+          "render_method": "opaque"
+        },
+        "north": {
+          "texture": "cinza_tronco",
+          "render_method": "opaque"
+        },
+        "south": {
+          "texture": "cinza_tronco",
+          "render_method": "opaque"
+        },
+        "east": {
+          "texture": "cinza_tronco",
+          "render_method": "opaque"
+        },
+        "west": {
+          "texture": "cinza_tronco",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      }
+    }
+  }
+}

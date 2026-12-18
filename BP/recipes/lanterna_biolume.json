@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ilha:lanterna_biolume"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " S ",
+      "SFS",
+      " R "
+    ],
+    "key": {
+      "S": {
+        "item": "ilha:esporo_bioluminescente"
+      },
+      "F": {
+        "item": "ilha:fibra_raiz_sombria"
+      },
+      "R": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "ilha:lanterna_biolume",
+      "count": 1
+    }
+  }
+}

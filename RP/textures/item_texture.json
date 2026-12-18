@@ -1,0 +1,24 @@
+{
+  "resource_pack_name": "ilha_viva",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "fibra_raiz_sombria": {
+      "textures": "textures/items/fibra_raiz_sombria"
+    },
+    "esporo_bioluminescente": {
+      "textures": "textures/items/esporo_bioluminescente"
+    },
+    "fragmento_cristal_sombrio": {
+      "textures": "textures/items/fragmento_cristal_sombrio"
+    },
+    "fragmento_cristal_luminoso": {
+      "textures": "textures/items/fragmento_cristal_luminoso"
+    },
+    "cristal_de_portal": {
+      "textures": "textures/items/cristal_de_portal"
+    },
+    "lanterna_biolume": {
+      "textures": "textures/items/lanterna_biolume"
+    }
+  }
+}

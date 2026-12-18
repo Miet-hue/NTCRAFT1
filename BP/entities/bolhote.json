@@ -1,0 +1,104 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "ilha:bolhote",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "ilha_fauna",
+          "animal",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 12,
+        "max": 12
+      },
+      "minecraft:collision_box": {
+        "width": 0.75,
+        "height": 0.85
+      },
+      "minecraft:scale": {
+        "value": 0.78
+      },
+      "minecraft:movement": {
+        "value": 0.16
+      },
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_water": true,
+        "can_pass_doors": false,
+        "can_open_doors": false
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 1.0
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 7,
+        "look_distance": 6,
+        "probability": 0.03
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 8
+      },
+      "minecraft:nameable": {},
+      "minecraft:tameable": {
+        "probability": 0.4,
+        "tame_items": [
+          "minecraft:cod",
+          "minecraft:salmon"
+        ],
+        "tame_event": {
+          "event": "ilha:on_tame",
+          "target": "self"
+        }
+      }
+    },
+    "events": {
+      "ilha:on_tame": {
+        "add": {
+          "component_groups": [
+            "ilha:tamed"
+          ]
+        }
+      }
+    },
+    "component_groups": {
+      "ilha:tamed": {
+        "minecraft:is_tamed": {},
+        "minecraft:behavior.follow_owner": {
+          "priority": 4,
+          "speed_multiplier": 1.15,
+          "start_distance": 8,
+          "stop_distance": 2
+        },
+        "minecraft:behavior.owner_hurt_by_target": {
+          "priority": 1
+        },
+        "minecraft:behavior.owner_hurt_target": {
+          "priority": 2
+        }
+      }
+    }
+  }
+}

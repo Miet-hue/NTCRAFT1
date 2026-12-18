@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ilha-viva-validation-${{ github.ref }}
+  group: ilha-viva-validation-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -21,13 +21,45 @@ jobs:
       - name: Baixar repositório
         uses: actions/checkout@v4
 
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependência dos testes Python
+        run: python -m pip install "numpy~=1.26.0"
+
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Testes do terreno
+      - name: Testes do terreno JavaScript
         run: npm test
+
+      - name: Testes dos geradores Python
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+
+      - name: Gerar heightfield e preview de validação
+        run: python3 tools/generate_terrain.py --output /tmp/ilha-viva.ivterrain --preview /tmp/ilha-viva-heightmap.pgm
+
+      - name: Gerar blocos e texturas cinzentas do Mundo Invertido
+        run: python3 tools/generate_inverted_pack.py
+
+      - name: Gerar fauna alienígena e assets
+        run: python3 tools/generate_fauna.py
+
+      - name: Adicionar domesticação à fauna
+        run: python3 tools/enhance_fauna.py
+
+      - name: Gerar O Reflexo e seus assets
+        run: python3 tools/generate_reflection.py
+
+      - name: Gerar flora e cristais exclusivos
+        run: python3 tools/generate_dimension_flora.py
+
+      - name: Gerar itens, drops, receitas e modelos de mão
+        run: python tools/generate_dimension_items.py
 
       - name: Validar pacotes
         run: npm run validate
