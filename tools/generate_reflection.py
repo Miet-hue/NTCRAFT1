@@ -17,7 +17,7 @@ def png(path):
     for y in range(height):
         raw.append(0)
         for x in range(width):
-            if y >= 36 and x < 56:
+            if y >= 36 and x < 64:
                 # Atlas reservado à espada: aço negro, fio violeta e detalhes escuros.
                 if x in (2, 3) and 38 <= y <= 59:
                     color = (150, 91, 210, 255) if y % 4 else (220, 190, 255, 255)
