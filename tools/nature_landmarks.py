@@ -7,7 +7,7 @@ import math
 
 def _world_to_index(x: int, z: int, width: int, length: int,
                     origin_x: int, origin_z: int) -> tuple[int, int]:
-    return z - (origin_z - length // 2), x - (origin_x - width // 2)
+    return x - (origin_x - width // 2), z - (origin_z - length // 2)
 
 
 def _protected(x: int, z: int, regions: list[dict], margin: float = 1.2) -> bool:
@@ -106,16 +106,18 @@ def plan_nature_landmark_blocks(heights, biomes, origin_x: int, origin_z: int,
         if downhill:
             low_y, dx, dz = downhill
             landmarks["cachoeira_do_veu"] = waterfall
+            fall_x, fall_z = wx + dx * 8, wz + dz * 8
+            # Build the cascade in the open air above the lower landing, not
+            # inside the solid mountain column at the upper source.
             for side in (-2, -1, 1, 2):
-                for y in range(low_y + 1, top_y + 1):
-                    _put(chunks, wx + (dz * side), y, wz + (dx * side), "stone")
-            for y in range(low_y + 1, top_y + 1):
-                _put(chunks, wx, y, wz, "water")
+                for y in range(low_y + 1, top_y + 2):
+                    _put(chunks, fall_x + dz * side, y, fall_z + dx * side, "stone")
+            for y in range(low_y + 1, top_y + 2):
+                _put(chunks, fall_x, y, fall_z, "water")
             for side in (-3, 3):
-                _put(chunks, wx + dz * side, top_y + 1, wz + dx * side, "mossy_cobblestone")
-            _put(chunks, wx, top_y + 1, wz, "water")
+                _put(chunks, fall_x + dz * side, top_y + 1, fall_z + dx * side, "mossy_cobblestone")
             for offset in range(1, 5):
-                _put(chunks, wx - dz * offset, low_y + 1, wz - dx * offset, "mossy_cobblestone")
+                _put(chunks, fall_x - dz * offset, low_y + 1, fall_z - dx * offset, "mossy_cobblestone")
 
     # 5. Jardim das Brisas: patterned flower beds and a short stone path.
     garden = _find_biome_anchor(
