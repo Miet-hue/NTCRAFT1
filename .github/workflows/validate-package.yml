@@ -2,7 +2,7 @@ name: Validar e empacotar Add-On
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/ilha-viva-alien-mounts]
   pull_request:
     branches: [main]
   workflow_dispatch:
