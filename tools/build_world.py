@@ -305,13 +305,17 @@ def required_village_block_names(regions: list[dict]) -> tuple[str, ...]:
     return tuple(sorted({block_name for placements in village_blocks.values()
                          for _, _, _, block_name in placements}))
 
-def required_chunk_max(surface, trees: list, village_blocks: list) -> int:
-    """Return the highest Y that must be materialized, including tree crowns."""
-    return max(
+def required_chunk_max(surface, trees: list, village_blocks: list, sea_level: int | None = None) -> int:
+    """Return the highest Y needed for terrain, structures, tree crowns and water."""
+    candidates = [
         int(surface.max()),
         max((ground_y + trunk_height + 1 for _, _, ground_y, trunk_height in trees), default=0),
         max((placement[1] for placement in village_blocks), default=0),
-    )
+    ]
+    # A fully underwater/lake chunk still needs sections through sea level.
+    if sea_level is not None and int(surface.min()) < sea_level:
+        candidates.append(int(sea_level))
+    return max(candidates)
 
 
 def write_terrain_to_world(
@@ -387,14 +391,17 @@ def write_terrain_to_world(
 
             chunk_key = ((origin_x - width // 2 + xi) // 16, (origin_z - length // 2 + zi) // 16)
             chunk_village_blocks = village_blocks.get(chunk_key, [])
-            lake_mask = codes == 6
-            if bool(land_mask.any()) or bool(lake_mask.any()) or chunk_village_blocks:
+            # Materialize every tile in the 2 km square, including pure-ocean
+            # chunks. Skipping those chunks left the source world's water wall
+            # untouched around the generated island.
+            should_materialize = True
+            if should_materialize:
                 land_columns += int(land_mask.sum())
                 world_x = origin_x - width // 2 + xi
                 world_z = origin_z - length // 2 + zi
                 chunk = level.create_chunk(world_x // 16, world_z // 16, DIMENSION)
                 trees = plan_forest_trees(surface, codes, world_x, world_z, regions, sea_level)
-                chunk_max = required_chunk_max(surface, trees, chunk_village_blocks)
+                chunk_max = required_chunk_max(surface, trees, chunk_village_blocks, sea_level)
                 details = plan_ground_details(surface, codes, world_x, world_z, regions, sea_level)
                 trees_written += len(trees)
                 village_blocks_written += len(chunk_village_blocks)
