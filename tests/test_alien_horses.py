@@ -33,5 +33,10 @@ class AlienHorseTests(unittest.TestCase):
                 self.assertEqual(png[16:24],bytes([0,0,0,64,0,0,0,64]))
             self.assertTrue((root/"RP/animation_controllers/alien_horse.animation_controllers.json").exists())
             self.assertTrue((root/"RP/render_controllers/alien_horse.render_controllers.json").exists())
+            for lang in ("pt_BR.lang", "en_US.lang"):
+                translations=(root/"RP/texts"/lang).read_text(encoding="utf-8")
+                for spec in SPECIES:
+                    key="item.spawn_egg.entity.ilha:"+spec["id"]+".name="
+                    self.assertIn(key, translations)
 
 if __name__=="__main__": unittest.main()
