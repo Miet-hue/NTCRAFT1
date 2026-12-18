@@ -1,0 +1,37 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ilha.player.sprint": {
+      "loop": true,
+      "anim_time_update": "query.modified_distance_moved",
+      "bones": {
+        "body": {
+          "rotation": [
+            "-7.0 + math.sin(query.anim_time * 38.17) * 1.5",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "math.abs(math.sin(query.anim_time * 38.17)) * 0.25",
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            "math.cos(query.anim_time * 38.17) * -30.0",
+            0,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "math.cos(query.anim_time * 38.17) * 30.0",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}
