@@ -153,6 +153,8 @@ class UniversalPaletteTests(unittest.TestCase):
             all(block.namespace == "universal_minecraft"
                 for block in level.block_palette.blocks)
         )
+        # The logical terrain key stays snow_block, but Bedrock's actual ID is snow.
+        self.assertEqual(level.block_palette.blocks[-1].base_name, "snow")
 
     def test_rejects_non_bedrock_world_before_palette_mutation(self):
         level = FakeBedrockLevel()

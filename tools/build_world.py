@@ -140,17 +140,24 @@ def register_universal_block_palette(
     translator = level.translation_manager.get_version(platform, version).block
     block_ids = {}
     for name in block_names:
-        bedrock_block = block_class("minecraft", name)
+        # Java and Bedrock use different identifiers for the full snow block:
+        # Java: minecraft:snow_block; Bedrock: minecraft:snow.
+        bedrock_name = "snow" if name == "snow_block" else name
+        bedrock_block = block_class("minecraft", bedrock_name)
         universal_block, _, _ = translator.to_universal(bedrock_block)
         if universal_block is None or universal_block.namespace != "universal_minecraft":
             raise RuntimeError(
-                f"Falha ao converter minecraft:{name} para a paleta universal: "
+                f"Falha ao converter minecraft:{bedrock_name} (bloco lógico {name}) para a paleta universal: "
                 f"{universal_block!r}."
             )
 
         # Validate the reverse mapping now, before thousands of chunks are written.
         bedrock_check, _, _ = translator.from_universal(universal_block)
-        if bedrock_check is None or bedrock_check.namespace != "minecraft":
+        if (
+            bedrock_check is None
+            or bedrock_check.namespace != "minecraft"
+            or bedrock_check.base_name != bedrock_name
+        ):
             raise RuntimeError(
                 f"Bloco universal {universal_block} não possui tradução Bedrock "
                 f"na versão {version}."
