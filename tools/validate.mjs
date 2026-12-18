@@ -208,5 +208,24 @@ try {
   errors.push("Não foi possível auditar os ovos de spawn: " + String(error));
 }
 
+// A animação especial do jogador deve preservar a definição vanilla e ativar somente no sprint em solo.
+try {
+  const player = JSON.parse(await readFile("RP/entity/player.entity.json", "utf8"))["minecraft:client_entity"];
+  const description = player?.description;
+  const animation = JSON.parse(await readFile("RP/animations/player.animation.json", "utf8")).animations?.["animation.ilha.player.sprint"];
+  const controller = JSON.parse(await readFile("RP/animation_controllers/player.animation_controllers.json", "utf8")).animation_controllers?.["controller.animation.ilha.player_sprint"];
+  if (description?.identifier !== "minecraft:player") errors.push("Client entity do jogador inválida.");
+  if (!description?.materials?.default || !description?.materials?.cape || !description?.materials?.animated || !description?.materials?.spectator) errors.push("Materiais vanilla do jogador incompletos.");
+  if (description?.geometry?.default !== "geometry.humanoid.custom" || description?.geometry?.cape !== "geometry.cape") errors.push("Geometrias vanilla do jogador não foram preservadas.");
+  if (!description?.animations?.root || !description?.animations?.base_controller || !description?.animations?.sprint_special || description?.animations?.sprint_controller !== "controller.animation.ilha.player_sprint") errors.push("Mapeamento de animações do jogador incompleto.");
+  if (!description?.scripts?.animate?.includes("root") || !description?.scripts?.animate?.includes("sprint_controller")) errors.push("Controladores vanilla e de corrida não estão ativos.");
+  if (!Array.isArray(description?.render_controllers) || description.render_controllers.length < 5 || description?.enable_attachables !== true) errors.push("Renderização vanilla, capas ou attachables do jogador não foram preservados.");
+  if (animation?.loop !== true || !animation?.bones?.body || !animation?.bones?.rightArm || !animation?.bones?.leftArm) errors.push("Animação especial de corrida incompleta.");
+  const defaultTransitions = controller?.states?.default?.transitions ?? [];
+  const sprintTransitions = controller?.states?.sprinting?.transitions ?? [];
+  if (!defaultTransitions.some(t => typeof t.sprinting === "string" && t.sprinting.includes("query.is_sprinting") && t.sprinting.includes("query.is_on_ground"))) errors.push("Entrada da animação de corrida não está limitada ao sprint em solo.");
+  if (!controller?.states?.sprinting?.animations?.includes("sprint_special") || !sprintTransitions.some(t => typeof t.default === "string" && t.default.includes("!query.is_sprinting"))) errors.push("Saída da animação especial de corrida inválida.");
+} catch (error) { errors.push("Animação especial do jogador ausente ou inválida: " + String(error)); }
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 23 blocos da dimensão, 3 espécies domesticáveis, O Reflexo, portal da vila, dimensão separada, 6 itens de mão, 2 receitas e 6 drops estão consistentes.");
