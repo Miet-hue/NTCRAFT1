@@ -53,6 +53,8 @@ def generate(root=ROOT):
    "minecraft:icon":{"texture":sid},"minecraft:display_name":{"value":spec["name"]},
    "minecraft:max_stack_size":64,"minecraft:hand_equipped":True,"minecraft:allow_off_hand":True
   }}}
+  if sid=="lanterna_biolume":
+   item["minecraft:item"]["components"]["minecraft:block_placer"]={"block":"ilha:lanterna_biolume"}
   (item_dir/(sid+".json")).write_text(json.dumps(item,indent=2,ensure_ascii=False)+"\n")
   atlas["texture_data"][sid]={"textures":"textures/items/"+sid}
   png(rp/"textures/items"/(sid+".png"),spec["color"],spec["shape"])
@@ -68,6 +70,24 @@ def generate(root=ROOT):
   attach={"format_version":"1.10.0","minecraft:attachable":{"description":{"identifier":"ilha:"+sid,"materials":{"default":"entity_alphatest"},"textures":{"default":"textures/items/"+sid},"geometry":{"default":"geometry.ilha."+sid},"render_controllers":["controller.render.item_default"]}}}
   (attach_dir/(sid+".attachable.json")).write_text(json.dumps(attach,indent=2)+"\n")
  atlas_path.write_text(json.dumps(atlas,indent=2)+"\n")
+ # The lantern is both a handheld item and a placeable luminous block.
+ blocks=bp/"blocks"; blocks.mkdir(parents=True,exist_ok=True)
+ lantern_block={"format_version":"1.21.0","minecraft:block":{
+  "description":{"identifier":"ilha:lanterna_biolume","menu_category":{"category":"nature"}},
+  "components":{
+   "minecraft:geometry":"minecraft:geometry.full_block",
+   "minecraft:material_instances":{"*":{"texture":"lanterna_biolume","render_method":"alpha_test"}},
+   "minecraft:light_emission":15,
+   "minecraft:destructible_by_mining":{"seconds_to_destroy":0.5},
+   "minecraft:destructible_by_explosion":{"explosion_resistance":1},
+   "minecraft:loot":"loot_tables/blocks/lanterna_biolume.json"
+  }}}
+ (blocks/"lanterna_biolume.json").write_text(json.dumps(lantern_block,indent=2)+"\n")
+ (loot_dir/"lanterna_biolume.json").write_text(json.dumps({"pools":[{"rolls":1,"entries":[{"type":"item","name":"ilha:lanterna_biolume","weight":1}]}]},indent=2)+"\n")
+ terrain_path=rp/"textures/terrain_texture.json"
+ terrain=json.loads(terrain_path.read_text()) if terrain_path.exists() else {"resource_pack_name":"ilha_viva","texture_name":"atlas.terrain","texture_data":{}}
+ terrain.setdefault("texture_data",{})["lanterna_biolume"]={"textures":"textures/items/lanterna_biolume"}
+ terrain_path.write_text(json.dumps(terrain,indent=2)+"\n")
  # Materials are real inventory items; breaking their source blocks yields the items below.
  for block,(item,minimum,maximum) in DROPS.items():
   path=bp/"blocks"/(block+".json")
