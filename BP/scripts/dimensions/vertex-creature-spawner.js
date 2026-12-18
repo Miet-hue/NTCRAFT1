@@ -8,9 +8,9 @@ const SAFE_BOSS_RADIUS_SQ = SAFE_BOSS_RADIUS * SAFE_BOSS_RADIUS;
 
 // Áreas hostis deliberadas. O centro, o lago e a arena permanecem zonas vazias.
 const ZONES = [
-  { id: "ilha:porco_vertice", points: [{ x: -34, z: -30 }, { x: -40, z: -5 }] },
-  { id: "ilha:lobo_vertice", points: [{ x: -38, z: 28 }, { x: -22, z: 42 }] },
-  { id: "ilha:esqueleto_vertice", points: [{ x: 45, z: -30 }, { x: -5, z: 44 }] }
+  { id: "ilha:porco_vertice", points: [{ x: -30, z: -10 }, { x: -30, z: -18 }] },
+  { id: "ilha:lobo_vertice", points: [{ x: -40, z: 20 }, { x: -38, z: 12 }] },
+  { id: "ilha:esqueleto_vertice", points: [{ x: -25, z: -35 }, { x: -15, z: -35 }] }
 ];
 const HOSTILE_IDS = new Set(ZONES.map(zone => zone.id));
 let cleanupStarted = false;
