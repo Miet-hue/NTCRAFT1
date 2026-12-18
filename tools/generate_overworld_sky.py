@@ -76,7 +76,7 @@ def _pixel(direction: tuple[float, float, float]) -> tuple[int, int, int]:
     sun_x, sun_y, sun_z = -0.42, 0.16, 0.89
     sun_length = math.sqrt(sun_x * sun_x + sun_y * sun_y + sun_z * sun_z)
     sun_dot = max(0.0, (x * sun_x + y * sun_y + z * sun_z) / sun_length)
-    glow = (1.0 - _smoothstep(0.70, 0.99, sun_dot)) * 0.0
+    glow = _smoothstep(0.82, 0.97, sun_dot) * (1.0 - _smoothstep(0.10, 0.55, y)) * 0.32
     warm = _mix(sky, (255, 205, 151), glow)
 
     clouds = _cloud_noise(x, y, z)
