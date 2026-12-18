@@ -1,0 +1,248 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "ilha.o_reflexo.fala_01": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_01",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_02": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_02",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_03": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_03",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_04": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_04",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_05": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_05",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_06": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_06",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_07": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_07",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_08": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_08",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_09": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_09",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_10": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_10",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_11": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_11",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_12": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_12",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_13": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_13",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_14": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_14",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_15": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_15",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_16": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_16",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_17": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_17",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_18": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_18",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_19": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_19",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_20": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_20",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_21": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_21",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_22": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_22",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_23": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_23",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_24": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_24",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_25": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_25",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_26": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_26",
+          "volume": 1
+        }
+      ]
+    },
+    "ilha.o_reflexo.fala_27": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/o_reflexo/fala_27",
+          "volume": 1
+        }
+      ]
+    }
+  }
+}
