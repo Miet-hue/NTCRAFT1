@@ -21,7 +21,9 @@ concurrency:
 jobs:
   build-world:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # O processamento real levou ~45 min e foi encerrado no limite anterior.
+    # 120 min dá margem para gravar os 16.384 chunks e empacotar o mundo.
+    timeout-minutes: 120
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
@@ -97,6 +99,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Ilha-Viva-mcaddon
-          path: dist/IlhaViva.mcaddon
+          path: dist/Ilha-Viva.mcaddon
           if-no-files-found: error
           retention-days: 30
