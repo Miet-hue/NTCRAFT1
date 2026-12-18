@@ -129,6 +129,7 @@ def behavior(identifier, spec):
             "minecraft:is_tamed":{},
             "minecraft:behavior.follow_owner":{"priority":2,"speed_multiplier":1.15,"start_distance":8,"stop_distance":2}
         }
+        events["minecraft:entity_spawned"]={"add":{"component_groups":["ilha:hostile"]}}
         events["ilha:on_tame"]={"remove":{"component_groups":["ilha:hostile"]},"add":{"component_groups":["ilha:tamed"]}}
         components["minecraft:behavior.random_stroll"]={"priority":6,"speed_multiplier":0.7}
     return {"format_version":"1.21.0","minecraft:entity":{
