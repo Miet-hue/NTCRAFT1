@@ -58,6 +58,9 @@ jobs:
       - name: Gerar flora e cristais exclusivos
         run: python3 tools/generate_dimension_flora.py
 
+      - name: Gerar itens, drops, receitas e modelos de mão
+        run: python tools/generate_dimension_items.py
+
       - name: Validar pacotes
         run: npm run validate
 

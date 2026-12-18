@@ -65,7 +65,6 @@ export const VILLAGES = [
       { id: "casa_montanha_3", kind: "house", dx: -13, dz: 10, width: 7, depth: 7 },
       { id: "posto_guarda", kind: "depot", dx: 12, dz: 10, width: 7, depth: 7 },
       { id: "observatorio", kind: "lookout", dx: 0, dz: -19, width: 7, depth: 7 },
-      { id: "portal_mina", kind: "gate", dx: 0, dz: 19, width: 9, depth: 5 }
     ],
     dock: false
   }

@@ -87,7 +87,7 @@ def plan_village_blocks(regions: list[dict]) -> dict[tuple[int, int], list[tuple
             hall(cx + 20, cz + 4, y, 9, 9, "stone_bricks", "stone_bricks")
             box(cx + 22, y + 6, cz + 1, 3, 8, 3, "stone_bricks")
             box(cx + 23, y + 14, cz + 2, 1, 1, 1, "campfire")
-            # Reinforced mine mouth with a short supported tunnel.
+            # Mina convencional permanece na vila para mineração no Overworld.
             box(cx - 26, y, cz + 8, 9, 1, 7, "cobblestone")
             for yy in range(1, 5):
                 for dx in (0, 8):
@@ -95,6 +95,22 @@ def plan_village_blocks(regions: list[dict]) -> dict[tuple[int, int], list[tuple
                     put(cx - 26 + dx, y + yy, cz + 14, "oak_log")
             for dx in range(1, 8):
                 put(cx - 26 + dx, y + 5, cz + 8, "oak_log")
+            # Portal físico separado da mina. O centro é visual; a transição é automática.
+            portal_x, portal_z = cx - 40, cz + 8
+            box(portal_x - 2, y, portal_z, 5, 1, 1, "polished_blackstone")
+            for yy in range(1, 6):
+                put(portal_x - 2, y + yy, portal_z, "crying_obsidian")
+                put(portal_x + 2, y + yy, portal_z, "crying_obsidian")
+            for dx in range(-2, 3):
+                put(portal_x + dx, y + 6, portal_z, "crying_obsidian")
+            for dx in range(-1, 2):
+                for yy in range(1, 5):
+                    put(portal_x + dx, y + yy, portal_z, "purple_stained_glass")
+            put(portal_x, y + 1, portal_z, "amethyst_block")
+            for dx in (-3, 3):
+                put(portal_x + dx, y + 1, portal_z, "amethyst_block")
+                put(portal_x + dx, y + 2, portal_z, "glowstone")
+            put(portal_x, y + 7, portal_z, "amethyst_block")
         elif rid == "mountain_village":
             for ox, oz in [(-17, -12), (-7, -18), (9, -14), (18, -4)]:
                 house(cx + ox, cz + oz, y, 7, 7, "stone_bricks", "stone_bricks")
@@ -107,13 +123,6 @@ def plan_village_blocks(regions: list[dict]) -> dict[tuple[int, int], list[tuple
             for dx in range(7):
                 put(cx + 23 + dx, y + 12, cz - 7, "oak_fence")
                 put(cx + 23 + dx, y + 12, cz - 1, "oak_fence")
-            # Architectural gate/portal: stone frame, open center, no active dimension logic.
-            for yy in range(7):
-                put(cx - 29, y + yy, cz + 4, "stone_bricks")
-                put(cx - 21, y + yy, cz + 4, "stone_bricks")
-            for dx in range(1, 8):
-                put(cx - 29 + dx, y + 7, cz + 4, "stone_bricks")
-            box(cx - 28, y + 1, cz + 4, 7, 5, 1, "air")
 
     # Remove explicit air placements from output; empty doorway/gate cells remain open.
     return {key: [p for p in values if p[3] != "air"] for key, values in placements.items()}

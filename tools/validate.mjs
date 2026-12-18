@@ -14,7 +14,7 @@ for (const path of [
   "BP/scripts/main.js","BP/scripts/island/generator.js","BP/scripts/island/terrain.js",
   "BP/scripts/dimensions/inverted-world.js","BP/scripts/villages/village-layout.js",
   "BP/scripts/villages/village-builder.js","BP/dimensions/mundo_invertido.json",
-  "RP/fogs/inverted_world.json","RP/textures/terrain_texture.json",
+  "RP/fogs/inverted_world.json","RP/textures/terrain_texture.json","RP/textures/item_texture.json",
   "RP/texts/languages.json","RP/texts/pt_BR.lang","RP/texts/en_US.lang"
 ]) {
   try { await access(path); } catch { errors.push("Arquivo obrigatório ausente: " + path); }
@@ -83,5 +83,43 @@ try {
   if (!controller?.states?.default?.animations?.includes("idle") || !controller?.states?.moving?.animations?.includes("walk")) errors.push("Estados idle/walk do controlador de animação inválidos.");
 } catch (error) { errors.push("Controlador de animação da fauna ausente ou inválido: " + String(error)); }
 
+
+const dimensionItems = ["fibra_raiz_sombria","esporo_bioluminescente","fragmento_cristal_sombrio","fragmento_cristal_luminoso","cristal_de_portal","lanterna_biolume"];
+for (const id of dimensionItems) {
+  try {
+    const item = JSON.parse(await readFile("BP/items/" + id + ".json","utf8"))["minecraft:item"];
+    const attachable = JSON.parse(await readFile("RP/attachables/" + id + ".attachable.json","utf8"))["minecraft:attachable"];
+    const geometry = JSON.parse(await readFile("RP/models/entity/" + id + ".geo.json","utf8"))["minecraft:geometry"];
+    if (item?.description?.identifier !== "ilha:" + id) errors.push("Item inválido: " + id);
+    if (attachable?.description?.identifier !== "ilha:" + id) errors.push("Attachable inválido: " + id);
+    if (geometry?.[0]?.description?.identifier !== "geometry.ilha." + id) errors.push("Modelo de mão ausente: " + id);
+    if (!geometry?.[0]?.bones?.some(bone => bone.binding === "q.item_slot_to_bone_name(context.item_slot)")) errors.push("Vínculo do modelo à mão ausente: " + id);
+    await access("RP/textures/items/" + id + ".png");
+  } catch (error) { errors.push("Item/asset de mão incompleto (" + id + "): " + String(error)); }
+}
+for (const recipe of ["cristal_de_portal","lanterna_biolume"]) {
+  try {
+    const data=JSON.parse(await readFile("BP/recipes/" + recipe + ".json","utf8"));
+    if (!data["minecraft:recipe_shaped"]?.result?.item) errors.push("Receita sem resultado: " + recipe);
+  } catch (error) { errors.push("Receita ausente ou inválida (" + recipe + "): " + String(error)); }
+}
+for (const block of ["cinza_raizes","cinza_fungo","cinza_biolume","cinza_cristal","cristal_luminoso","cristal_portal"]) {
+  try {
+    const data=JSON.parse(await readFile("BP/blocks/" + block + ".json","utf8"))["minecraft:block"];
+    if (!data?.components?.["minecraft:loot"]) errors.push("Drop ausente no bloco: " + block);
+    await access("BP/loot_tables/blocks/" + block + ".json");
+  } catch (error) { errors.push("Loot table inválida (" + block + "): " + String(error)); }
+}
+try {
+  const villages=await readFile("tools/village_structures.py","utf8");
+  if (!villages.includes('"crying_obsidian"') || !villages.includes('"purple_stained_glass"')) errors.push("Portal físico da Vila Mineiradora ausente.");
+  if (!villages.includes("portal_x, portal_z = cx - 40, cz + 8") || !villages.includes("Mina convencional permanece na vila")) errors.push("Portal não está separado da mina normal.");
+  const access=await readFile("BP/scripts/dimensions/inverted-world.js","utf8");
+  if (!access.includes("MINING_GATE={x:460,y:80,z:258}")) errors.push("Gatilho de acesso não coincide com o portal físico.");
+  if (villages.includes("Reinforced mine mouth with a short supported tunnel")) errors.push("Entrada antiga de túnel ainda está no mundo normal.");
+  const dimension=JSON.parse(await readFile("BP/dimensions/mundo_invertido.json","utf8"))["minecraft:dimension"];
+  if (dimension?.description?.identifier !== "ilha:mundo_invertido" || dimension?.components?.["minecraft:generation"]?.generator_type !== "void") errors.push("Dimensão separada do Mundo Invertido inválida.");
+} catch (error) { errors.push("Portal/dimensão não validados: " + String(error)); }
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 23 blocos da dimensão, 3 espécies domesticáveis e O Reflexo estão consistentes.");
+console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 23 blocos da dimensão, 3 espécies domesticáveis, O Reflexo, portal da vila, dimensão separada, 6 itens de mão, 2 receitas e 6 drops estão consistentes.");

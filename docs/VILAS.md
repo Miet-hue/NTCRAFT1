@@ -8,7 +8,7 @@ As três vilas são gravadas diretamente no mundo .mcworld pelo construtor de ch
 | Mineiradora | 500 / 250 | Y=78 | Pedra, madeira escura, depósito, fundição e mina |
 | Montanhosa | -250 / -620 | Y=94 | Pedra, abeto, observatório e portal arquitetônico |
 
-A boca da mina da Vila Mineiradora fica próxima de X=478, Z=260. Ao atravessá-la, o jogador é levado automaticamente ao Mundo Invertido.
+A mina convencional permanece acessível no Overworld. Um portal separado fica próximo de X=460, Z=258; ao se aproximar dele, o jogador é levado automaticamente ao Mundo Invertido.
 
 ## Proteções do construtor complementar
 

@@ -29,7 +29,7 @@
       "radius_blocks": 180,
       "terrain": "hills",
       "style": "pedra, madeira escura, telhados de cobre",
-      "features": ["mine_entrances", "ore_depot", "smeltery", "market", "residential_houses"]
+      "features": ["mine_entrances", "inverted_world_portal", "ore_depot", "smeltery", "market", "residential_houses"]
     },
     {
       "id": "mountain_village",
@@ -39,7 +39,7 @@
       "radius_blocks": 210,
       "terrain": "mountain",
       "style": "pedra de montanha, abeto, telhados de ardósia",
-      "features": ["mountain_mines", "inverted_world_gate", "lookout", "residential_houses"]
+      "features": ["mountain_mines", "lookout", "residential_houses"]
     }
   ],
   "exploration_zones": [

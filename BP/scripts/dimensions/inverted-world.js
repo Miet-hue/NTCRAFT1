@@ -3,8 +3,8 @@ import { ensureInvertedCave } from "./inverted-cave-builder.js";
 import { CAVE } from "./inverted-cave-layout.js";
 // Coordenadas correspondem à boca da mina materializada por village_structures.py.
 const DIMENSION_ID="ilha:mundo_invertido";
-const MINING_GATE={x:478,y:79,z:260};
-const RETURN_FALLBACK={x:478,y:79,z:253};
+const MINING_GATE={x:460,y:80,z:258};
+const RETURN_FALLBACK={x:460,y:79,z:266};
 const pending=new Set(),returnPoints=new Map();
 let monitorStarted=false;
 function distanceSq(a,b){const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z;}
@@ -42,7 +42,7 @@ export function startAutomaticInvertedWorldAccess(){
  if(monitorStarted)return;monitorStarted=true;
  system.runInterval(()=>{for(const p of world.getAllPlayers()){
   if(pending.has(p.id))continue;
-  if(p.dimension.id==="minecraft:overworld"&&distanceSq(p.location,MINING_GATE)<=(4.2*4.2))void enterInvertedWorld(p);
+  if(p.dimension.id==="minecraft:overworld"&&distanceSq(p.location,MINING_GATE)<=(4.5*4.5))void enterInvertedWorld(p);
   else if(p.dimension.id===DIMENSION_ID&&distanceSq(p.location,CAVE.entrance)<=(3*3))returnFromInvertedWorld(p);
  }},10);
 }

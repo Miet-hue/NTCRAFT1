@@ -2,7 +2,7 @@
 
 ## Acesso e retorno sem comandos
 
-A entrada fica na boca da mina da Vila Mineiradora. O Behavior Pack monitora a proximidade do jogador e faz a transição automaticamente. Dentro da dimensão, um portal de cristal leva de volta à posição de entrada; se o jogador reconectar, o retorno seguro é a mina da Vila Mineiradora.
+A entrada é um portal físico separado da mina convencional, construído na Vila Mineiradora. A mina continua disponível para mineração normal no Overworld. O Behavior Pack monitora a proximidade do portal e faz a transição automaticamente, sem comandos. Dentro da dimensão, um portal de cristal leva de volta à posição de entrada; se o jogador reconectar, o retorno seguro é a mina da Vila Mineiradora.
 
 A progressão não depende de scriptevent, tp, fog ou cheats. A atmosfera é construída com geometria, blocos e iluminação próprios.
 
