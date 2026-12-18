@@ -150,13 +150,13 @@ class VectorizedSectionTests(unittest.TestCase):
         import numpy as np
         from tools.build_world import apply_ground_details
 
-        ids = {"air": 0, "grass": 1, "fern": 2, "dandelion": 3,
+        ids = {"air": 0, "short_grass": 1, "fern": 2, "dandelion": 3,
                "poppy": 4, "cornflower": 5, "oxeye_daisy": 6,
                "andesite": 7, "mossy_cobblestone": 8}
         section = np.zeros((16, 16, 16), dtype=np.uint32)
-        details = [(4, 4, 65, "grass"), (8, 8, 65, "boulder")]
+        details = [(4, 4, 65, "short_grass"), (8, 8, 65, "boulder")]
         result = apply_ground_details(section, 4, details, ids)
-        self.assertEqual(result[4, 2, 4], ids["grass"])
+        self.assertEqual(result[4, 2, 4], ids["short_grass"])
         self.assertEqual(result[8, 2, 8], ids["andesite"])
 
 

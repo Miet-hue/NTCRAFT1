@@ -205,7 +205,7 @@ def plan_ground_details(surface, codes, world_x: int, world_z: int,
             if biome in (2, 3):
                 # Open grassland gets more short grass; forest undergrowth is lighter.
                 if value % (23 if biome == 2 else 31) == 0:
-                    details.append((local_x, local_z, ground_y, "grass" if value & 1 else "fern"))
+                    details.append((local_x, local_z, ground_y, "short_grass" if value & 1 else "fern"))
                 elif value % (101 if biome == 2 else 137) == 0:
                     flowers = ("dandelion", "poppy", "cornflower", "oxeye_daisy")
                     details.append((local_x, local_z, ground_y, flowers[(value >> 8) % len(flowers)]))
@@ -223,7 +223,7 @@ def apply_ground_details(section, section_y: int, details: list, block_ids: dict
         local_y = ground_y + 1 - section_bottom
         if not 0 <= local_y < 16:
             continue
-        if kind in ("grass", "fern", "dandelion", "poppy", "cornflower", "oxeye_daisy"):
+        if kind in ("short_grass", "fern", "dandelion", "poppy", "cornflower", "oxeye_daisy"):
             block_id = block_ids[kind]
             if section[local_x, local_y, local_z] == block_ids["air"]:
                 section[local_x, local_y, local_z] = block_id
