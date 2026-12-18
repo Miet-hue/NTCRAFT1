@@ -15,6 +15,7 @@ DIST = ROOT / "dist"
 HEADER = struct.Struct("<8sHHhhB")
 SAMPLE_DTYPE = [("height", "<i2"), ("biome", "u1")]
 MAGIC = b"IVTRN001"
+from tools.village_structures import plan_village_blocks
 DIMENSION = "minecraft:overworld"
 
 
@@ -317,6 +318,8 @@ def write_terrain_to_world(
             "air", "bedrock", "stone", "dirt", "grass_block",
             "sand", "water", "snow_block", "oak_log", "oak_leaves", "short_grass", "fern", "dandelion", "poppy",
             "cornflower", "oxeye_daisy", "andesite", "mossy_cobblestone",
+            "oak_planks", "spruce_planks", "cobblestone", "stone_bricks", "glass",
+            "oak_fence", "barrel", "lantern", "campfire",
         ),
     )
     biome_names = {
@@ -341,6 +344,8 @@ def write_terrain_to_world(
     regions = layout.get("regions", [])
     trees_written = 0
     ground_details_written = 0
+    village_blocks = plan_village_blocks(regions)
+    village_blocks_written = 0
 
     print(
         f"Iniciando terreno: {width}x{length}; {total_chunks} chunks; "
@@ -355,15 +360,18 @@ def write_terrain_to_world(
             codes = biome_codes[zi:zi + 16, xi:xi + 16].T
             land_mask = surface > sea_level
 
-            if bool(land_mask.any()):
+            chunk_key = ((origin_x - width // 2 + xi) // 16, (origin_z - length // 2 + zi) // 16)
+            chunk_village_blocks = village_blocks.get(chunk_key, [])
+            if bool(land_mask.any()) or chunk_village_blocks:
                 land_columns += int(land_mask.sum())
                 world_x = origin_x - width // 2 + xi
                 world_z = origin_z - length // 2 + zi
                 chunk = level.create_chunk(world_x // 16, world_z // 16, DIMENSION)
-                chunk_max = int(surface.max())
+                chunk_max = max(int(surface.max()), max((p[1] for p in chunk_village_blocks), default=0))
                 trees = plan_forest_trees(surface, codes, world_x, world_z, regions, sea_level)
                 details = plan_ground_details(surface, codes, world_x, world_z, regions, sea_level)
                 trees_written += len(trees)
+                village_blocks_written += len(chunk_village_blocks)
                 ground_details_written += len(details)
 
                 for section_y in range(0, chunk_max // 16 + 1):
@@ -372,6 +380,11 @@ def write_terrain_to_world(
                         section = apply_forest_trees(section, section_y, trees, block_ids)
                     if details:
                         section = apply_ground_details(section, section_y, details, block_ids)
+                    section_bottom = section_y * 16
+                    for bx, by, bz, block_name in chunk_village_blocks:
+                        local_x, local_z, local_y = bx - world_x, bz - world_z, by - section_bottom
+                        if 0 <= local_x < 16 and 0 <= local_z < 16 and 0 <= local_y < 16:
+                            section[local_x, local_y, local_z] = block_ids[block_name]
                     chunk.blocks.add_section(section_y, section)
 
                 chunk.biomes.convert_to_2d()
@@ -407,6 +420,7 @@ def write_terrain_to_world(
         "chunks_written": chunks_written,
         "trees_written": trees_written,
         "ground_details_written": ground_details_written,
+        "village_blocks_written": village_blocks_written,
         "land_columns": land_columns,
         "height_min": min_height,
         "height_max": max_height,

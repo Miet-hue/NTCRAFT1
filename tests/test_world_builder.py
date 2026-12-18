@@ -235,3 +235,27 @@ class UniversalPaletteTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VillageStructureTests(unittest.TestCase):
+    def test_three_villages_generate_real_block_placements_at_configured_centers(self):
+        import json
+        from tools.village_structures import plan_village_blocks
+        layout = json.loads((Path(__file__).resolve().parents[1] / "world" / "ilha-viva-world.json").read_text())
+        chunks = plan_village_blocks(layout["regions"])
+        placements = [p for values in chunks.values() for p in values]
+        self.assertGreater(len(placements), 1000)
+        self.assertTrue(any(x < -650 and z > 350 for x, y, z, b in placements))
+        self.assertTrue(any(x > 500 and z > 250 for x, y, z, b in placements))
+        self.assertTrue(any(x < -250 and z < -620 for x, y, z, b in placements))
+
+    def test_required_landmarks_exist_for_each_village(self):
+        import json
+        from tools.village_structures import plan_village_blocks
+        layout = json.loads((Path(__file__).resolve().parents[1] / "world" / "ilha-viva-world.json").read_text())
+        chunks = plan_village_blocks(layout["regions"])
+        blocks = [p[3] for values in chunks.values() for p in values]
+        self.assertIn("lantern", blocks)
+        self.assertIn("barrel", blocks)
+        self.assertIn("campfire", blocks)
+        self.assertIn("glass", blocks)
