@@ -208,5 +208,39 @@ try {
   errors.push("Não foi possível auditar os ovos de spawn: " + String(error));
 }
 
+// Auditoria das criaturas hostis e da separação física da arena do chefe.
+for (const id of ["porco_vertice","lobo_vertice","esqueleto_vertice"]) {
+  try {
+    const entity = JSON.parse(await readFile("BP/entities/" + id + ".json","utf8"))["minecraft:entity"];
+    const client = JSON.parse(await readFile("RP/entity/" + id + ".entity.json","utf8"))["minecraft:client_entity"];
+    const geometry = JSON.parse(await readFile("RP/models/entity/" + id + ".geo.json","utf8"))["minecraft:geometry"];
+    if (entity?.description?.identifier !== "ilha:" + id) errors.push("Criatura Vértice inválida: " + id);
+    if (!entity?.components?.["minecraft:type_family"]?.family?.includes("ilha_vertice_hostile")) errors.push("Família hostil ausente: " + id);
+    if (client?.description?.identifier !== "ilha:" + id) errors.push("Client entity ausente: " + id);
+    if (!client?.description?.sound_effects?.ambient || !client?.description?.sound_effects?.hurt) errors.push("Sons vanilla ausentes: " + id);
+    if (geometry?.[0]?.description?.identifier !== "geometry.ilha." + id) errors.push("Modelo da criatura ausente: " + id);
+    await access("RP/textures/entity/" + id + ".png");
+  } catch (error) { errors.push("Assets da criatura incompletos (" + id + "): " + String(error)); }
+}
+try {
+  const wolf = JSON.parse(await readFile("BP/entities/lobo_vertice.json","utf8"))["minecraft:entity"];
+  if (!wolf?.components?.["minecraft:tameable"]?.tame_items?.includes("ilha:osso_vertice")) errors.push("Lobo Vértice não aceita o osso especial.");
+  if (!wolf?.events?.["ilha:on_tame"]?.remove?.component_groups?.includes("ilha:hostile")) errors.push("Domesticação não remove a IA hostil do lobo.");
+  const skeleton = JSON.parse(await readFile("BP/entities/esqueleto_vertice.json","utf8"))["minecraft:entity"];
+  if (skeleton?.components?.["minecraft:loot"] !== "loot_tables/entities/esqueleto_vertice.json") errors.push("Drop do Esqueleto Vértice ausente.");
+  const loot = JSON.parse(await readFile("BP/loot_tables/entities/esqueleto_vertice.json","utf8"));
+  if (loot?.pools?.[0]?.entries?.[0]?.name !== "ilha:osso_vertice") errors.push("Loot do osso especial inválido.");
+  const bone = JSON.parse(await readFile("BP/items/osso_vertice.json","utf8"))["minecraft:item"];
+  if (bone?.description?.identifier !== "ilha:osso_vertice") errors.push("Item osso_vertice inválido.");
+  const atlas = JSON.parse(await readFile("RP/textures/item_texture.json","utf8"));
+  if (!atlas.texture_data?.osso_vertice) errors.push("Textura do osso especial não cadastrada.");
+  await access("RP/textures/items/osso_vertice.png");
+  const spawner = await readFile("BP/scripts/dimensions/vertex-creature-spawner.js","utf8");
+  if (!spawner.includes("SAFE_BOSS_RADIUS = 42") || !spawner.includes("removeArenaIntruders")) errors.push("Proteção da arena de O Reflexo ausente.");
+  if (!spawner.includes("O centro, o lago e a arena permanecem zonas vazias")) errors.push("Zonas vazias da dimensão não documentadas.");
+  const accessScript = await readFile("BP/scripts/dimensions/inverted-world.js","utf8");
+  if (!accessScript.includes("populateVertexCreatures(destination)")) errors.push("Spawner da Dimensão Vértice não está conectado.");
+} catch (error) { errors.push("Validação das criaturas hostis falhou: " + String(error)); }
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 console.log("Validação concluída: manifestos, UUIDs, dependências, scripts, dimensão, névoa, vilas, 23 blocos da dimensão, 3 espécies domesticáveis, O Reflexo, portal da vila, dimensão separada, 6 itens de mão, 2 receitas e 6 drops estão consistentes.");
