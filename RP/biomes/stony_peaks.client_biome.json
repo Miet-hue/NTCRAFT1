@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:client_biome": {
+    "description": {
+      "identifier": "stony_peaks"
+    },
+    "components": {
+      "minecraft:sky_color": {
+        "sky_color": "#8CCBF4"
+      },
+      "minecraft:atmosphere_identifier": {
+        "atmosphere_identifier": "ilha:fantasy_atmosphere"
+      },
+      "minecraft:cubemap_identifier": {
+        "cubemap_identifier": "ilha:overworld_sky"
+      },
+      "minecraft:grass_appearance": {
+        "color": "#91B98B"
+      },
+      "minecraft:foliage_appearance": {
+        "color": "#789F79"
+      },
+      "minecraft:water_appearance": {
+        "surface_color": "#48A8BE"
+      }
+    }
+  }
+}
