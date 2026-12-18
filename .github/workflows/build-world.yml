@@ -49,11 +49,20 @@ jobs:
       - name: Gerar fauna alienígena e assets
         run: python tools/generate_fauna.py
 
+      - name: Adicionar domesticação à fauna
+        run: python tools/enhance_fauna.py
+
+      - name: Gerar O Reflexo e seus assets
+        run: python tools/generate_reflection.py
+
+      - name: Gerar flora e cristais exclusivos
+        run: python tools/generate_dimension_flora.py
+
       - name: Versionar assets finais gerados
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add BP/entities BP/spawn_rules BP/blocks RP/entity RP/models RP/animations RP/textures RP/render_controllers RP/texts
+          git add BP/entities BP/spawn_rules BP/blocks RP/entity RP/models RP/animations RP/animation_controllers RP/textures RP/render_controllers RP/texts
           if ! git diff --cached --quiet; then
             git commit -m "Versiona modelos, entidades e texturas gerados"
             git push
