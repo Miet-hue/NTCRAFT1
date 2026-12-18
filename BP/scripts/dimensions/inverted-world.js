@@ -1,6 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { ensureInvertedCave } from "./inverted-cave-builder.js";
 import { CAVE } from "./inverted-cave-layout.js";
+import { populateVertexCreatures } from "./vertex-creature-spawner.js";
 // Coordenadas correspondem à boca da mina materializada por village_structures.py.
 const DIMENSION_ID="ilha:mundo_invertido";
 const MINING_GATE={x:460,y:80,z:258};
@@ -24,7 +25,7 @@ export async function enterInvertedWorld(player){
  try{
   if(!world.tickingAreaManager.hasCapacity(opts))throw new Error("Limite de áreas carregadas atingido.");
   await world.tickingAreaManager.createTickingArea(areaId,opts);
-  await ensureInvertedCave(destination);buildReturnGate(destination);
+  await ensureInvertedCave(destination);populateVertexCreatures(destination);buildReturnGate(destination);
   player.teleport(CAVE.spawn,{dimension:destination});
   player.sendMessage("§5[Ilha Viva]§r Você atravessou a fenda. O portal de retorno está marcado na caverna.");
  }catch(e){returnPoints.delete(player.id);player.sendMessage("§c[Ilha Viva]§r Falha ao abrir a passagem: "+String(e));}
