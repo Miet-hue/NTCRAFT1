@@ -16,7 +16,7 @@ for (const path of [
   "BP/scripts/villages/village-builder.js","BP/dimensions/mundo_invertido.json",
   "RP/fogs/inverted_world.json","RP/textures/terrain_texture.json","RP/textures/item_texture.json",
   "RP/texts/languages.json","RP/texts/pt_BR.lang","RP/texts/en_US.lang",
-  "tools/generate_overworld_sky.py"
+  "tools/generate_overworld_sky.py","tools/nature_landmarks.py"
 ]) {
   try { await access(path); } catch { errors.push("Arquivo obrigatório ausente: " + path); }
 }
