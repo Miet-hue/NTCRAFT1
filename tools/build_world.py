@@ -450,6 +450,15 @@ def package_world(world_dir: Path, output: Path) -> None:
 
     install_pack(ROOT / "BP", world_dir / "behavior_packs" / "IlhaViva_BP")
     install_pack(ROOT / "RP", world_dir / "resource_packs" / "IlhaViva_RP")
+
+    # A world-template manifest inherited from the source .mcworld makes the
+    # exported archive ambiguous to Bedrock's content importer. A normal
+    # .mcworld is a saved world, not a world-template package.
+    template_manifest = world_dir / "manifest.json"
+    if template_manifest.exists():
+        template_manifest.unlink()
+    (world_dir / "levelname.txt").write_text("Ilha Viva", encoding="utf-8")
+
     (world_dir / "world_behavior_packs.json").write_text(
         json.dumps([{"pack_id": bp_header["uuid"], "version": bp_header["version"]}], indent=2) + "\n",
         encoding="utf-8",
@@ -478,6 +487,10 @@ def package_world(world_dir: Path, output: Path) -> None:
         missing = sorted(required - names)
         if missing:
             raise SystemExit(".mcworld incompleto; faltam: " + ", ".join(missing))
+        if "manifest.json" in names:
+            raise SystemExit(".mcworld inválido: manifesto de world_template não deve existir na raiz.")
+        if archive.read("levelname.txt").decode("utf-8").strip() != "Ilha Viva":
+            raise SystemExit(".mcworld inválido: nome interno do mundo não foi atualizado.")
         if archive.testzip() is not None:
             raise SystemExit(".mcworld contém dados ZIP corrompidos.")
 
