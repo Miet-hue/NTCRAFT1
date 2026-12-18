@@ -6,11 +6,18 @@ import argparse
 import json
 import shutil
 import struct
+import sys
 import tempfile
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+# Direct execution (python tools/build_world.py) places tools/ rather than the
+# repository root on sys.path. Add the root explicitly so package imports work
+# consistently in CI, tests, and local invocations.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 DIST = ROOT / "dist"
 HEADER = struct.Struct("<8sHHhhB")
 SAMPLE_DTYPE = [("height", "<i2"), ("biome", "u1")]
