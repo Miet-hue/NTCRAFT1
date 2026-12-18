@@ -122,6 +122,44 @@ class VectorizedSectionTests(unittest.TestCase):
 
 
 
+    def test_ground_details_are_deterministic_and_keep_villages_clear(self):
+        import numpy as np
+        from tools.build_world import plan_ground_details
+
+        surface = np.full((16, 16), 75, dtype=np.int16)
+        codes = np.full((16, 16), 2, dtype=np.uint8)
+        first = plan_ground_details(surface, codes, 0, 0, [], 63)
+        second = plan_ground_details(surface, codes, 0, 0, [], 63)
+        self.assertEqual(first, second)
+        self.assertGreater(len(first), 0)
+        protected = [{"center": {"x": 8, "z": 8}, "radius_blocks": 20}]
+        self.assertEqual(plan_ground_details(surface, codes, 0, 0, protected, 63), [])
+
+    def test_ground_details_restrict_rocks_to_hills_and_mountains(self):
+        import numpy as np
+        from tools.build_world import plan_ground_details
+
+        surface = np.full((16, 16), 80, dtype=np.int16)
+        codes = np.full((16, 16), 5, dtype=np.uint8)
+        details = plan_ground_details(surface, codes, 0, 0, [], 63)
+        self.assertTrue(details)
+        self.assertTrue(all(kind in ("boulder", "mossy_boulder")
+                            for _, _, _, kind in details))
+
+    def test_ground_detail_stamping_places_plants_and_rocks(self):
+        import numpy as np
+        from tools.build_world import apply_ground_details
+
+        ids = {"air": 0, "grass": 1, "fern": 2, "dandelion": 3,
+               "poppy": 4, "cornflower": 5, "oxeye_daisy": 6,
+               "andesite": 7, "mossy_cobblestone": 8}
+        section = np.zeros((16, 16, 16), dtype=np.uint32)
+        details = [(4, 4, 65, "grass"), (8, 8, 65, "boulder")]
+        result = apply_ground_details(section, 4, details, ids)
+        self.assertEqual(result[4, 2, 4], ids["grass"])
+        self.assertEqual(result[8, 2, 8], ids["andesite"])
+
+
 class FakeBlock:
     def __init__(self, namespace, base_name):
         self.namespace = namespace

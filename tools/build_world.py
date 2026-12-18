@@ -175,6 +175,69 @@ def apply_forest_trees(section, section_y: int, trees: list, block_ids: dict):
                             section[x, local_y, z] = leaves_id
     return section
 
+
+def _stable_detail_hash(x: int, z: int) -> int:
+    value = (x * 374761393 + z * 668265263 + 0x1A11) & 0xFFFFFFFF
+    value = ((value ^ (value >> 13)) * 1274126177) & 0xFFFFFFFF
+    return (value ^ (value >> 16)) & 0xFFFFFFFF
+
+
+def plan_ground_details(surface, codes, world_x: int, world_z: int,
+                        regions: list, sea_level: int):
+    """Plan deterministic grass, flowers and boulder clusters on suitable land."""
+    details = []
+    for local_x in range(1, 15):
+        for local_z in range(1, 15):
+            biome = int(codes[local_x, local_z])
+            if biome not in (2, 3, 4, 5):
+                continue
+            x, z = world_x + local_x, world_z + local_z
+            if any(
+                (x - region["center"]["x"]) ** 2 + (z - region["center"]["z"]) ** 2
+                < (region["radius_blocks"] * 0.78) ** 2
+                for region in regions
+            ):
+                continue
+            ground_y = int(surface[local_x, local_z])
+            if ground_y <= sea_level + 3 or ground_y > sea_level + 55:
+                continue
+            value = _stable_detail_hash(x, z)
+            if biome in (2, 3):
+                # Open grassland gets more short grass; forest undergrowth is lighter.
+                if value % (23 if biome == 2 else 31) == 0:
+                    details.append((local_x, local_z, ground_y, "grass" if value & 1 else "fern"))
+                elif value % (101 if biome == 2 else 137) == 0:
+                    flowers = ("dandelion", "poppy", "cornflower", "oxeye_daisy")
+                    details.append((local_x, local_z, ground_y, flowers[(value >> 8) % len(flowers)]))
+            elif value % (79 if biome == 4 else 47) == 0:
+                # Rocky outcrops are restricted to hills and mountain biomes.
+                details.append((local_x, local_z, ground_y,
+                                "boulder" if value & 1 else "mossy_boulder"))
+    return details
+
+
+def apply_ground_details(section, section_y: int, details: list, block_ids: dict):
+    """Stamp plants above the surface and compact, irregular stone outcrops."""
+    section_bottom = section_y * 16
+    for local_x, local_z, ground_y, kind in details:
+        local_y = ground_y + 1 - section_bottom
+        if not 0 <= local_y < 16:
+            continue
+        if kind in ("grass", "fern", "dandelion", "poppy", "cornflower", "oxeye_daisy"):
+            block_id = block_ids[kind]
+            if section[local_x, local_y, local_z] == block_ids["air"]:
+                section[local_x, local_y, local_z] = block_id
+            continue
+
+        stone_id = block_ids["andesite"] if kind == "boulder" else block_ids["mossy_cobblestone"]
+        # Small 3–5 block clusters, kept within this chunk to avoid cross-chunk edits.
+        offsets = ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1))
+        for dx, dz in offsets:
+            x, z = local_x + dx, local_z + dz
+            if 0 <= x < 16 and 0 <= z < 16 and section[x, local_y, z] == block_ids["air"]:
+                section[x, local_y, z] = stone_id
+    return section
+
 def register_universal_block_palette(
     level, block_names: tuple[str, ...], block_class=None
 ) -> dict[str, int]:
@@ -252,7 +315,8 @@ def write_terrain_to_world(
         level,
         (
             "air", "bedrock", "stone", "dirt", "grass_block",
-            "sand", "water", "snow_block", "oak_log", "oak_leaves",
+            "sand", "water", "snow_block", "oak_log", "oak_leaves", "short_grass", "fern", "dandelion", "poppy",
+            "cornflower", "oxeye_daisy", "andesite", "mossy_cobblestone",
         ),
     )
     biome_names = {
@@ -276,6 +340,7 @@ def write_terrain_to_world(
     total_chunks = (width // 16) * (length // 16)
     regions = layout.get("regions", [])
     trees_written = 0
+    ground_details_written = 0
 
     print(
         f"Iniciando terreno: {width}x{length}; {total_chunks} chunks; "
@@ -297,12 +362,16 @@ def write_terrain_to_world(
                 chunk = level.create_chunk(world_x // 16, world_z // 16, DIMENSION)
                 chunk_max = int(surface.max())
                 trees = plan_forest_trees(surface, codes, world_x, world_z, regions, sea_level)
+                details = plan_ground_details(surface, codes, world_x, world_z, regions, sea_level)
                 trees_written += len(trees)
+                ground_details_written += len(details)
 
                 for section_y in range(0, chunk_max // 16 + 1):
                     section = build_block_section(surface, codes, section_y, sea_level, block_ids)
                     if trees:
                         section = apply_forest_trees(section, section_y, trees, block_ids)
+                    if details:
+                        section = apply_ground_details(section, section_y, details, block_ids)
                     chunk.blocks.add_section(section_y, section)
 
                 chunk.biomes.convert_to_2d()
@@ -337,6 +406,7 @@ def write_terrain_to_world(
         "chunks_scanned": chunks_scanned,
         "chunks_written": chunks_written,
         "trees_written": trees_written,
+        "ground_details_written": ground_details_written,
         "land_columns": land_columns,
         "height_min": min_height,
         "height_max": max_height,
