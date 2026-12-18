@@ -46,6 +46,33 @@ class WorldBuilderInputTests(unittest.TestCase):
         self.assertEqual(biome, 6)
         self.assertLess(height, 63)
 
+    def test_lake_chunks_materialize_water_through_sea_level(self):
+        import numpy as np
+        from tools.build_world import required_chunk_max
+        deep_lake = np.full((16, 16), 45, dtype=np.int16)
+        self.assertEqual(required_chunk_max(deep_lake, [], [], sea_level=63), 63)
+
+    def test_village_centers_are_flattened_to_their_declared_anchors(self):
+        import json
+        from tools.generate_terrain import sample_column
+        layout = json.loads((Path(__file__).resolve().parents[1] / "world" / "ilha-viva-world.json").read_text())
+        for region in layout["regions"]:
+            height, _ = sample_column(
+                region["center"]["x"], region["center"]["z"],
+                2048, 2048, 63, layout["regions"]
+            )
+            self.assertEqual(height, region["anchor_y"], region["id"])
+
+    def test_ocean_floor_has_a_gradual_shelf_instead_of_a_vertical_wall(self):
+        from tools.generate_terrain import ocean_floor_height
+        shoreline = ocean_floor_height(1.0, 63)
+        middle = ocean_floor_height(1.11, 63)
+        deep = ocean_floor_height(1.22, 63)
+        self.assertEqual(shoreline, 62)
+        self.assertGreater(shoreline, middle)
+        self.assertGreater(middle, deep)
+        self.assertEqual(deep, 45)
+
     def test_extracts_mcworld_with_real_required_paths(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
