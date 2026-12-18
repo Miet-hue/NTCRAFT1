@@ -142,7 +142,7 @@ def plan_forest_trees(surface, codes, world_x: int, world_z: int, regions: list,
             x, z = world_x + local_x, world_z + local_z
             if any(
                 (x - region["center"]["x"]) ** 2 + (z - region["center"]["z"]) ** 2
-                < (region["radius_blocks"] * 0.78) ** 2
+                < (region["radius_blocks"] * 1.0) ** 2
                 for region in regions
             ):
                 continue
