@@ -132,11 +132,14 @@ jobs:
           assert world.is_file(), f"Arquivo não encontrado: {world}"
           with ZipFile(world) as archive:
               names = set(archive.namelist())
-              assert "level.dat" in names, "level.dat ausente na raiz do .mcworld"
+              assert "level.dat" in names, "level.dat ausente no .mcworld"
               assert "db/CURRENT" in names, "db/CURRENT ausente no .mcworld"
               assert archive.testzip() is None, "O .mcworld contém dados corrompidos"
           print(f".mcworld validado para publicação: {world.stat().st_size} bytes")
           PY
+
+      - name: Reabrir e validar o artefato .mcworld extraído
+        run: python tools/validate_mcworld_artifact.py dist/IlhaViva.mcworld
 
       - name: Publicar ZIP importável com o .mcworld dentro
         uses: actions/upload-artifact@v4
